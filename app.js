@@ -106,9 +106,9 @@ app.get("*", (req, res, next) => {
     next();
 })
 
-app.use("/", require('./routes/main'));
+app.use(express.static(path.join(__dirname, "public", "dist")));
 
-app.use(express.static(path.join(__dirname, "public")));
+app.use("/", require('./routes/main'));
 
 app.get('/version', (req, res) => {
     return res.status(200).json({ success: true, version: { ...VERSION, string: VERSION_STRING } });

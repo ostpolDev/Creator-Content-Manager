@@ -2,11 +2,11 @@ const router = require('express').Router();
 const hints = require('../modules/hints');
 const validation = require('../modules/validation');
 
-router.get("/", async (req, res) => {
-    res.render("index", {
-        hint: hints.getHint()
-    })
-})
+// router.get("/", async (req, res) => {
+//     res.render("index", {
+//         hint: hints.getHint()
+//     })
+// })
 
 router.get("/logout", (req, res) => {
     res.redirect("/users/logout")

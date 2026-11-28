@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite",
     "dev:host": "vite --host",
-    "build": "vite build",
+    "build": "vite build --emptyOutDir",
+    "build:watch": "vite build --emptyOutDir --watch",
     "preview": "vite preview"
   },
   "dependencies": {

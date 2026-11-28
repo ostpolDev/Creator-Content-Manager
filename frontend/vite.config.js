@@ -18,6 +18,8 @@ export default defineConfig({
     build: {
         rolldownOptions: {
             output: {
+                dir: "../public/dist",
+                cleanDir: true,
                 codeSplitting: {
                     groups: [
                         {
