@@ -13,7 +13,7 @@ const compression = require('compression');
 const logger = require('./modules/logger');
 const pgSession = require('connect-pg-simple')(session);
 const database = require('./modules/database');
-const { VERSION_STRING } = require('./modules/data');
+const { VERSION_STRING, VERSION } = require('./modules/data');
 
 //#endregion
 
@@ -109,6 +109,17 @@ app.get("*", (req, res, next) => {
 app.use("/", require('./routes/main'));
 
 app.use(express.static(path.join(__dirname, "public")));
+
+app.get('/version', (req, res) => {
+    return res.status(200).json({ success: true, version: { ...VERSION, string: VERSION_STRING } });
+})
+
+app.get('/me', (req, res) => {
+    if (req.isAuthenticated()) {
+        return res.status(200).json({ success: true, user: { id: req.user.id, username: req.user.username, display_name: req.user.display_name, level: req.user.level } });
+    }
+    return res.status(401).json({ success: false, msg: "Unauthorized" });
+})
 
 app.use((/**@type {Error} */ error, req, res, next) => {
     if (error.status && error.status == 404) {
