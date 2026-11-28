@@ -13,7 +13,7 @@ const compression = require('compression');
 const logger = require('./modules/logger');
 const pgSession = require('connect-pg-simple')(session);
 const database = require('./modules/database');
-const { VERSION } = require('./modules/data');
+const { VERSION_STRING } = require('./modules/data');
 
 //#endregion
 
@@ -97,7 +97,7 @@ app.get("*", (req, res, next) => {
     res.locals.environment = ENVIRONMENT;
     res.locals.url = `https://${req.get("host")}${req.originalUrl}`;
     res.locals.baseURL = `https://${req.get("host")}`;
-    res.locals.version = VERSION;
+    res.locals.version = VERSION_STRING;
 
     if (req.session && req.session.messages) {
         res.locals.messages = req.session.messages;
@@ -165,7 +165,7 @@ app.use((req, res) => {
 //#region Host
 
 app.listen(PORT, HOSTNAME, () => {
-    logger.info(`[S] Server listening on ${HOSTNAME}:${PORT} in ${ENVIRONMENT} mode`);
+    logger.info(`[S] Server listening on ${HOSTNAME}:${PORT} in ${ENVIRONMENT} mode (v${VERSION_STRING})`);
 })
 
 const gracefulShutdown = () => {

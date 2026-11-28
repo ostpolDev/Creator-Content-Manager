@@ -1,6 +1,6 @@
 const { Knex } = require('knex');
 const logger = require('./logger.js');
-const { VERSION } = require('./data.js');
+const { VERSION_STRING } = require('./data.js');
 const MigrationHelpers = require('./databaseMigrationHelpers.js');
 
 /**
@@ -444,16 +444,16 @@ async function CreateTables(knex) {
 async function MigrateVersion(knex) {
     let current = await knex("system_info").where({key: "version"}).limit(1);
     if (!current[0]) {
-        await knex("system_info").insert({key: "version", value: VERSION});
+        await knex("system_info").insert({key: "version", value: VERSION_STRING});
         return;
     }
 
-    if (current[0].value == VERSION) {
+    if (current[0].value == VERSION_STRING) {
         logger.info("Database is up to date");
         return;
     }
     
-    logger.info(`Checking migration from version ${current[0].value} > ${VERSION}`);
+    logger.info(`Checking migration from version ${current[0].value} > ${VERSION_STRING}`);
 
 
     switch (current[0].value) {
@@ -497,7 +497,7 @@ async function MigrateVersion(knex) {
     }
 
     logger.info("Migration successful");
-    await knex("system_info").where({key: "version"}).update({value: VERSION});
+    await knex("system_info").where({key: "version"}).update({value: VERSION_STRING});
 }
 
 module.exports = { CreateTables };

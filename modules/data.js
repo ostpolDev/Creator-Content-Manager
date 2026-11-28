@@ -1,5 +1,3 @@
-const VERSION = "SQL-0.16";
-
 const CHANNEL_DESCRIPTION_KEYWORDS = {
     "TITLE": "The current title of the video.",
     "LEGAL": "The combined legal information of all of the assets used in the video.",
@@ -10,4 +8,13 @@ const CHANNEL_DESCRIPTION_KEYWORDS = {
     "STARRING": "The names of the people starring in the video."
 }
 
-module.exports = { VERSION, CHANNEL_KEYWORDS: CHANNEL_DESCRIPTION_KEYWORDS }
+const VERSION = {
+    MAJOR: 0,
+    MINOR: 16,
+    PATCH: 0,
+    DETAIL: "Vue"
+}
+
+const VERSION_STRING = `${VERSION.MAJOR}.${VERSION.MINOR}.${VERSION.PATCH}${VERSION.DETAIL ? `-${VERSION.DETAIL}` : ''}`;
+
+module.exports = { VERSION, CHANNEL_KEYWORDS: CHANNEL_DESCRIPTION_KEYWORDS, VERSION_STRING }
