@@ -14,6 +14,7 @@ const logger = require('./modules/logger');
 const pgSession = require('connect-pg-simple')(session);
 const database = require('./modules/database');
 const { VERSION_STRING, VERSION } = require('./modules/data');
+const history = require('connect-history-api-fallback');
 
 //#endregion
 
@@ -38,6 +39,8 @@ Init();
 const app = express();
 
 app.use(compression({filter: shouldCompress}));
+
+app.use(history());
 
 function shouldCompress(req, res) {
     if (req.headers["x-no-compression"]) {

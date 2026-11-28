@@ -12,13 +12,13 @@ router.get("/logout", (req, res) => {
     res.redirect("/users/logout")
 })
 
-router.use("/users", require('./users'))
-router.use("/assets", validation.ensureAuthenticated, require('./assets'));
-router.use("/channels", validation.ensureAuthenticated, require('./channels'));
-router.use("/videos", validation.ensureAuthenticated, require('./videos'));
-router.use("/resources", validation.ensureAuthenticated, require('./resources'));
-router.use("/games", validation.ensureAuthenticated, require('./games'));
-router.use("/notes", validation.ensureAuthenticated, require('./notes'));
+// router.use("/users", require('./users'))
+// router.use("/assets", validation.ensureAuthenticated, require('./assets'));
+// router.use("/channels", validation.ensureAuthenticated, require('./channels'));
+// router.use("/videos", validation.ensureAuthenticated, require('./videos'));
+// router.use("/resources", validation.ensureAuthenticated, require('./resources'));
+// router.use("/games", validation.ensureAuthenticated, require('./games'));
+// router.use("/notes", validation.ensureAuthenticated, require('./notes'));
 
 router.use("/api", require('./api/index'));
 

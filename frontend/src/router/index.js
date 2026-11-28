@@ -1,3 +1,4 @@
+import { useAuthStore } from '@/stores/auth';
 import { createRouter, createWebHistory } from 'vue-router'
 
 const router = createRouter({
@@ -7,8 +8,38 @@ const router = createRouter({
             path: "/",
             name: "Home",
             component: () => import("@/views/Index.vue")
+        },
+
+        {
+            path: "/login",
+            name: "Login",
+            component: () => import("@/views/Login.vue"),
+            meta: {
+                isPublic: true
+            }
         }
     ],
 })
+
+router.beforeEach(async (to, from, next) => {
+    const authStore = useAuthStore();
+
+    if (!authStore.isInitialized) {
+        await authStore.fetchUser();
+    }
+
+    const isAuthenticated = authStore.isAuthenticated;
+
+    if (!to.meta.isPublic && !isAuthenticated) {
+        return next({ name: "Login", query: { redirect: to.fullPath } });
+    }
+
+    if (to.path == '/login' && isAuthenticated) {
+        return next({ name: "Home" });
+    }
+
+    next();
+})
+
 
 export default router
