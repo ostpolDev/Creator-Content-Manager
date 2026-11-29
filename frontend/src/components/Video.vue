@@ -1,4 +1,5 @@
 <script setup>
+import { DateTime } from "luxon";
 
 const { video } = defineProps(['video']);
 
@@ -25,9 +26,12 @@ const { video } = defineProps(['video']);
                 </div>
             </template>
             <template #title>
-                <p class="font-bold text-xl">{{ video.title }}</p>
+                <p class="font-bold">{{ video.title }}</p>
                 <p class="text-xs">
-                    ostpol ● 5 days ago
+                    <RouterLink :to="`/channels/view/${encodeURIComponent(video.channel_id)}`">
+                        {{ video.channel_name }}
+                    </RouterLink>
+                     ● <span :title="new Date(video.uploaded_at).toLocaleString()">{{ DateTime.fromJSDate(new Date(video.uploaded_at)).toRelative() }}</span>
                 </p>
             </template>
         </Card>
