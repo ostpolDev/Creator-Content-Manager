@@ -28,7 +28,6 @@ export const useAuthStore = defineStore('auth', () => {
             }
         } catch (e) {
             user.value = null;
-            window.$emitter.emit('toast', { severity: "error", error: e });
         } finally {
             isInitialized.value = true;
             proms.forEach((prom) => {

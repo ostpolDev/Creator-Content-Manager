@@ -11,6 +11,7 @@ const toast = useToast();
 window.$emitter.on("toast", (data) => {
     if (data.error) {
         toast.add({ severity: "error", detail: data.error.message || data.message || data.msg || "Something went wrong...", life: data.life || 3000 });
+        console.error(data.error);
         return;
     }
     if (data.json) {

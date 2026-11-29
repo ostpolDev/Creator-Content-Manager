@@ -1,5 +1,8 @@
 <script setup>
+import api from '@/services/api';
+import { useAuthStore } from '@/stores/auth';
 import { computed, ref } from 'vue';
+import { useRouter } from 'vue-router';
 
 
 const error = ref(null);
@@ -8,6 +11,9 @@ const password = ref("");
 const email = ref("");
 const isLoading = ref(false);
 
+const auth = useAuthStore();
+const router = useRouter();
+
 const currentAction = ref("Login");
 
 const currentState = ref('login');
@@ -15,12 +21,41 @@ const currentState = ref('login');
 const submitDisabled = computed(() => { return (username.value?.trim() || "") == "" || (password.value?.trim() || "") == "" || isLoading.value })
 
 const checkEnter = (e) => {
+    if (e.key == "Enter" && !submitDisabled.value) {
+        loginAction();
+    }
+}
 
+const loginAction = async () => {
+    isLoading.value = true;
+    
+    try {
+
+        const body = { username: username.value, password: password.value };
+        const target = currentState.value == 'login' ? '/api/users/login' : '/api/users/register';
+        
+        await api.post(target, body, { responseType: "text" });
+        await auth.fetchUser();
+
+        router.push({ name: "Home" });
+
+    } catch (e) {
+        console.log(e);
+        
+        if (currentState.value == 'login') {
+            error.value = "Invalid username / password";
+        } else {
+            window?.$emitter?.emit('toast', { error: e });
+        }
+    } finally {
+        isLoading.value = false;
+    }
 }
 
 const toggleState = () => {
     currentState.value = currentState.value == 'login' ? 'register' : 'login';
     currentAction.value = currentState.value == 'login' ? "Login" : "Register";
+    error.value = "";
 }
 
 </script>

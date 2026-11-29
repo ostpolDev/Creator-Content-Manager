@@ -18,7 +18,6 @@ api.interceptors.response.use(
                 router.push('/login');
             }
         }
-        window?.$emitter?.emit('toast', { severity: "error", error });
         return Promise.reject(error);
     }
 )

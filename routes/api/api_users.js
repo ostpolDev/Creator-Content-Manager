@@ -48,12 +48,20 @@ router.post("/register", validation.ensureNotAuthenticated, [
     }
 })
 
-router.post("/login", validation.ensureNotAuthenticated, passport.authenticate("local", {
-    successMessage: true,
-    failureMessage: true,
-    failureRedirect: "/users/login",
-    successRedirect: "/"
-}))
+router.post("/login", validation.ensureNotAuthenticated, passport.authenticate("local", { 
+    failureMessage: true
+}), (req, res) => {
+    return res.status(200).json({ success: true });
+})
+
+router.post("/logout", validation.ensureAuthenticated, (req, res, next) => {
+    req.logout((err) => {
+        if (err) {
+            return next(err);
+        }
+        return res.redirect("/");
+    })
+})
 
 router.get("/list", validation.ensureAuthenticated, async (req, res, next) => {
     try {
