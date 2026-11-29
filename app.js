@@ -119,7 +119,7 @@ app.get('/version', (req, res) => {
 
 app.get('/me', (req, res) => {
     if (req.isAuthenticated()) {
-        return res.status(200).json({ success: true, user: { id: req.user.id, username: req.user.username, display_name: req.user.display_name, level: req.user.level } });
+        return res.status(200).json({ success: true, user: { id: req.user.id, username: req.user.username, display_name: req.user.display_name, level: req.user.level, name: req.user.name } });
     }
     return res.status(401).json({ success: false, msg: "Unauthorized" });
 })
