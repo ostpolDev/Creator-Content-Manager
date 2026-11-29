@@ -226,7 +226,7 @@ onMounted(async () => {
         if (res.data && res.data.items) {
             channelItems.value.push(...res.data.items.map(x => ({
                 label: x.name,
-                route: `/channels/v/${encodeURIComponent(x.handle || x.id)}`,
+                route: `/channels/view/${encodeURIComponent(x.handle || x.id)}`,
                 icon: "account_circle"
             })));
         }
