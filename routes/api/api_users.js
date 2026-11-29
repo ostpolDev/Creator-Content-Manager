@@ -4,6 +4,7 @@ const encryption = require('../../modules/encryption');
 const { knex } = require('../../modules/database');
 const passport = require('passport');
 const validation = require('../../modules/validation');
+const logger = require('../../modules/logger');
 
 router.post("/register", validation.ensureNotAuthenticated, [
     body("username", "Username is required").notEmpty(),
@@ -57,9 +58,9 @@ router.post("/login", validation.ensureNotAuthenticated, passport.authenticate("
 router.post("/logout", validation.ensureAuthenticated, (req, res, next) => {
     req.logout((err) => {
         if (err) {
-            return next(err);
+            logger.error(err);
         }
-        return res.redirect("/");
+        return res.status(200).json({ success: true });
     })
 })
 

@@ -46,7 +46,7 @@ export const useAuthStore = defineStore('auth', () => {
         isLoggingOut.value = true;
         await nextTick();
         user.value = null;
-        await api.post('/users/logout');
+        await api.post('/api/users/logout');
         await fetchUser();
         isLoggingOut.value = false;
     }

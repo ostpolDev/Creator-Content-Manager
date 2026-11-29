@@ -1,5 +1,8 @@
 <script setup>
+import { useAuthStore } from '@/stores/auth';
 import { ref } from 'vue';
+
+const auth = useAuthStore();
 
 const items = ref([
     {
@@ -114,9 +117,8 @@ const items = ref([
         icon: "people",
         items: [
             {
-                label: "Profile",
+                label: auth.user ? auth.user.display_name : "Profile",
                 icon: "person"
-                // TODO: Update profile name
             },
             {
                 label: "Search",
@@ -151,7 +153,7 @@ const items = ref([
 const menu = ref();
 const profileMenuItems = ref([
     {
-        label: "Navigate",  // TODO: Update username
+        label: auth.user ? auth.user.display_name : "Profile",
         items: [
             {
                 label: "My profile",
@@ -159,7 +161,10 @@ const profileMenuItems = ref([
             },
             {
                 label: "Log-out",
-                icon: "logout"
+                icon: "logout",
+                command: () => {
+                    auth.logoutAPI();
+                }
             },
         ]
     }
