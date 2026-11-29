@@ -1,4 +1,5 @@
 <script setup>
+import Video from '@/components/Video.vue';
 import api from '@/services/api';
 import { useAuthStore } from '@/stores/auth';
 import { onMounted, ref } from 'vue';
@@ -62,4 +63,11 @@ const loadHint = async () => {
             <span>{{ hint }}</span>
         </p>
     </Message>
+
+    <h2 class="text-xl">Latest videos</h2>
+    <p>The 10 latest videos across all of your channels</p>
+
+    <div class="flex gap-5 flex-wrap mt-2">
+        <Video :video="{title: 'TESTING', image: 'https://placehold.co/1920x720'}" />
+    </div>
 </template>
