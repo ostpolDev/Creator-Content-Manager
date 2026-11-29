@@ -7,6 +7,14 @@ const auth = useAuthStore();
 
 const channelItems = ref([
     {
+        label: "Overview",
+        icon: "account_circle",
+        route: "/channels"
+    },
+    {
+        separator: true
+    },
+    {
         label: "Add",
         icon: "add"
     },
@@ -22,15 +30,25 @@ const channelItems = ref([
 const items = ref([
     {
         label: 'Home',
-        icon: "home"
+        icon: "home",
+        route: "/"
     },
     {
         label: 'Videos',
         icon: "videocam",
         items: [
             {
+                label: "Overview",
+                icon: "videocam",
+                route: "/videos"
+            },
+            {
+                separator: true
+            },
+            {
                 label: "Add",
-                icon: "add"
+                icon: "add",
+                route: "/videos?focus=add"
             },
             {
                 label: "Search",
@@ -46,6 +64,14 @@ const items = ref([
         label: 'Assets',
         icon: "folder",
         items: [
+            {
+                label: "Overview",
+                icon: "folder",
+                route: "/assets"
+            },
+            {
+                separator: true
+            },
             {
                 label: "Add",
                 icon: "add"
@@ -119,6 +145,14 @@ const items = ref([
         icon: "people",
         items: [
             {
+                label: "Overview",
+                icon: "people",
+                route: "/users"
+            },
+            {
+                separator: true
+            },
+            {
                 label: auth.user ? auth.user.display_name : "Profile",
                 icon: "person"
             },
@@ -132,6 +166,14 @@ const items = ref([
         label: 'Games',
         icon: "stadia_controller",
         items: [
+            {
+                label: "Overview",
+                icon: "stadia_controller",
+                route: "/games"
+            },
+            {
+                separator: true
+            },
             {
                 label: "Search",
                 icon: "search"

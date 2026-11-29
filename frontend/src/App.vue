@@ -39,4 +39,12 @@ window.$emitter.on("toast", (data) => {
     </section>
 </template>
 
-<style scoped></style>
+<style scoped>
+
+main {
+    max-width: 1500px;
+    margin-inline: auto;
+    margin-top: 1em;
+}
+
+</style>
