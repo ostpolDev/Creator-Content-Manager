@@ -2,8 +2,8 @@
 import api from '@/services/api';
 import { onMounted, ref, watch } from 'vue';
 
-const { searchParam, sortField, sortOrder, hasLoadMore, limit } = defineProps([
-    'searchParam', 'sortField', 'sortOrder', 'hasLoadMore', 'limit'
+const { searchParam, sortField, sortOrder, hasLoadMore, limit, filterable, sortable } = defineProps([
+    'searchParam', 'sortField', 'sortOrder', 'hasLoadMore', 'limit', 'filterable', 'sortable'
 ]);
 
 const assets = ref([]);

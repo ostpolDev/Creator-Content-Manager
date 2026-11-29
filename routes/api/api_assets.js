@@ -10,6 +10,7 @@ const textHelpers = require('../../modules/textHelpers');
 const marked = require('../../modules/marked');
 const fs = require('fs');
 const { HasAccessToAsset } = require('../../modules/validation');
+const { GetCachedNumber } = require('../../modules/numberCache');
 
 router.post("/add", [
     body("name", "Name cannot be longer than 512 characters").isLength({max: 512}),
@@ -673,6 +674,25 @@ router.post("/modifyReference", async (req, res, next) => {
 
         return res.status(200).json({success: true});
 
+    } catch (e) {
+        return next(e);
+    }
+})
+
+router.get("/stats", async (req, res, next) => {
+    try {
+
+        let assetCount = await GetCachedNumber("asset_count", async () => {
+            let newCount = await knex("assets").count("id as CNT");
+            return newCount[0].CNT;
+        })
+
+        let totalSize = await GetCachedNumber("asset_size", async () => {
+            let total = await knex("assets").sum("size");
+            return Number.parseInt(total[0].sum || "0");
+        })
+
+        return res.status(200).json({ success: true, count: assetCount, size: totalSize });
     } catch (e) {
         return next(e);
     }
