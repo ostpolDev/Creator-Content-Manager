@@ -52,10 +52,40 @@ const loadMore = () => {
     performSearch(true);
 }
 
+const onCellEditComplete = async (e) => {
+    if (!e.newData || !e.newData.id) return;
+
+    const index = assets.value.findIndex(x => x.id == e.newData.id);
+    if (index == -1) return;
+
+    console.log(e.newData.id, e.newData.name);
+
+    isLoading.value = true;
+
+    try {
+
+        const res = await api.post("/api/assets/rename", {
+            asset: e.newData.id,
+            name: e.newData.name
+        });
+
+        if (!res.data.success) return;
+
+        assets.value[index].name = res.data.name;
+
+    } catch (e) {
+        console.error(e);
+        window?.$emitter?.emit('toast', { error: e });
+    } finally {
+        isLoading.value = false;
+    }
+    
+}
+
 </script>
 
 <template>
-    <DataTable :value="assets" class="my-2" :loading="isLoading" lazy table-style="min-width: 50rem">
+    <DataTable :value="assets" class="my-2" :loading="isLoading" lazy table-style="min-width: 50rem" data-key="id" edit-mode="cell" @cell-edit-complete="onCellEditComplete" >
         <Column header="Action">
             <template #body="column">
                 <div class="flex gap-2">
@@ -76,6 +106,10 @@ const loadMore = () => {
                 <RouterLink :to="`/assets/view/${column.data.id}`">
                     {{ column.data.name }}
                 </RouterLink>
+            </template>
+            <template #editor="{ data }">
+                <InputText v-model="data.name" autofocus fluid size="small" v-if="data.is_author" />
+                <span v-else>{{ data.name }}</span>
             </template>
         </Column>
         <Column header="Author" field="author_username">
