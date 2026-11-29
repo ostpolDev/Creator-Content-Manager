@@ -1,5 +1,4 @@
 const router = require('express').Router();
-const hints = require('../modules/hints');
 const validation = require('../modules/validation');
 
 // router.get("/", async (req, res) => {

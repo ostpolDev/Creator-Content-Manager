@@ -1,9 +1,11 @@
 <script setup>
+import api from '@/services/api';
 import { useAuthStore } from '@/stores/auth';
-import { ref } from 'vue';
+import { onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 
 const searchInput = ref("");
+const hint = ref("");
 
 const auth = useAuthStore();
 const router = useRouter();
@@ -15,6 +17,19 @@ const performSearch = () => {
 const checkEnter = (e) => {
     if (e.key == "Enter") {
         performSearch();
+    }
+}
+
+onMounted(() => {
+    loadHint();
+})
+
+const loadHint = async () => {
+    try {
+        const res = await api.get("/api/general/hint");
+        hint.value = res.data.hint;
+    } catch (e) {
+        console.error(e);
     }
 }
 
@@ -37,4 +52,14 @@ const checkEnter = (e) => {
             </Button>
         </InputGroupAddon>
     </InputGroup>
+
+    <Message severity="info" class="my-4" v-if="hint">
+        <template #icon>
+            <span class="material-symbols-outlined">info</span>
+        </template>
+        <p>
+            <strong>Tip: </strong>
+            <span>{{ hint }}</span>
+        </p>
+    </Message>
 </template>

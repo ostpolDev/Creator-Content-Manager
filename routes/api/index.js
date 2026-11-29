@@ -14,5 +14,6 @@ router.use("/resources", validation.ensureAuthenticated, require('./api_resource
 router.use("/comments", validation.ensureAuthenticated, require('./api_comments'));
 router.use("/games", validation.ensureAuthenticated, require('./api_games'));
 router.use("/notes", validation.ensureAuthenticated, require('./api_notes'));
+router.use("/general", validation.ensureAuthenticated, require('./api_general'));
 
 module.exports = router;
