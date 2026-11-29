@@ -58,8 +58,6 @@ const onCellEditComplete = async (e) => {
     const index = assets.value.findIndex(x => x.id == e.newData.id);
     if (index == -1) return;
 
-    console.log(e.newData.id, e.newData.name);
-
     isLoading.value = true;
 
     try {
