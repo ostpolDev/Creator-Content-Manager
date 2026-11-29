@@ -7,6 +7,7 @@ import { useRouter } from 'vue-router';
 
 const searchInput = ref("");
 const hint = ref("");
+const videos = ref([]);
 
 const auth = useAuthStore();
 const router = useRouter();
@@ -23,12 +24,22 @@ const checkEnter = (e) => {
 
 onMounted(() => {
     loadHint();
+    loadVideos();
 })
 
 const loadHint = async () => {
     try {
         const res = await api.get("/api/general/hint");
         hint.value = res.data.hint;
+    } catch (e) {
+        console.error(e);
+    }
+}
+
+const loadVideos = async () => {
+    try {
+        const res = await api.get("/api/videos/list?skip=0&limit=10");
+        videos.value = res.data.items;
     } catch (e) {
         console.error(e);
     }
@@ -67,7 +78,7 @@ const loadHint = async () => {
     <h2 class="text-xl">Latest videos</h2>
     <p>The 10 latest videos across all of your channels</p>
 
-    <div class="flex gap-5 flex-wrap mt-2">
-        <Video :video="{title: 'TESTING', image: 'https://placehold.co/1920x720'}" />
+    <div class="flex flex-wrap mt-2">
+        <Video v-for="video in videos" :video="video" :key="video.id" />
     </div>
 </template>
