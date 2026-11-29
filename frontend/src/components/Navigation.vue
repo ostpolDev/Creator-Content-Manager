@@ -1,8 +1,23 @@
 <script setup>
+import api from '@/services/api';
 import { useAuthStore } from '@/stores/auth';
-import { ref } from 'vue';
+import { onMounted, ref } from 'vue';
 
 const auth = useAuthStore();
+
+const channelItems = ref([
+    {
+        label: "Add",
+        icon: "add"
+    },
+    {
+        label: "Search",
+        icon: "search"
+    },
+    {
+        separator: true
+    },
+]);
 
 const items = ref([
     {
@@ -97,20 +112,7 @@ const items = ref([
     {
         label: 'Channels',
         icon: "account_circle",
-        items: [
-            {
-                label: "Add",
-                icon: "add"
-            },
-            {
-                label: "Search",
-                icon: "search"
-            },
-            {
-                separator: true
-            },
-            // TODO: Load channels
-        ]
+        items: channelItems
     },
     {
         label: 'Users',
@@ -173,6 +175,23 @@ const profileMenuItems = ref([
 const toggle = (event) => {
     menu.value.toggle(event);
 }
+
+onMounted(async () => {
+    try {
+        const res = await api.get("/api/channels/list?limit=5");
+
+        if (res.data && res.data.items) {
+            channelItems.value.push(...res.data.items.map(x => ({
+                label: x.name,
+                route: `/channels/v/${encodeURIComponent(x.handle || x.id)}`,
+                icon: "account_circle"
+            })));
+        }
+        
+    } catch (e) {
+        console.error(e);
+    }
+})
 
 </script>
 
