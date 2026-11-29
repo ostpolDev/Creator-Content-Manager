@@ -201,7 +201,8 @@ const profileMenuItems = ref([
         items: [
             {
                 label: "My profile",
-                icon: "person"
+                icon: "person",
+                route: `/users/view/${auth.user?.username || ''}`
             },
             {
                 label: "Log-out",
