@@ -47,7 +47,7 @@ const playRandom = async () => {
 
 <template>
     <Dialog v-model:visible="showUploadModal" modal :header="uploadModalHeader" :style="{maxWidth: '50rem', width: '100%'}">
-        <AssetForm @uploaded="showUploadModal = false" />
+        <AssetForm @uploaded="showUploadModal = false; loadAssetStats()" />
     </Dialog>
 
     <h1 class="text-2xl">Assets</h1>
