@@ -2,6 +2,8 @@
 import api from '@/services/api';
 import { computed, onMounted, ref, watch } from 'vue';
 
+const emit = defineEmits(['uploaded'])
+
 const props = defineProps({
     assetid: {
         type: String
@@ -78,7 +80,43 @@ const onFileSelect = (e) => {
 }
 
 const uploadFiles = async () => {
-    
+    isLoading.value = true;
+
+    try {
+
+        const formData = new FormData();
+        for (let i = 0; i < files.value.length; i++) {
+            formData.append("assets", files.value[i]);
+        }
+        formData.append("name", assetInfo.value.name);
+        formData.append("batchName", assetInfo.value.batchName);
+        formData.append("description", assetInfo.value.description);
+        formData.append("legal", assetInfo.value.legalInfo);
+        formData.append("assetType", assetInfo.value.type.value);
+        formData.append("tags", assetInfo.value.tags?.join(",") || '');
+        formData.append("source", assetInfo.value.source);
+        formData.append("price", assetInfo.value.price);
+        formData.append("licenseType", assetInfo.value.license.value);
+
+        const res = await api.post("/api/assets/add", formData, {
+            headers: {
+                "Content-Type": "multipart/form-data"
+            }
+        });
+
+        if (!res.data.success) {
+            window?.$emitter?.emit('toast', { severity: "error", msg: res.data.msg });
+            return;
+        }
+
+        emit('uploaded');
+        window?.$emitter?.emit("refresh_assets");
+
+    } catch (e) {
+        window?.$emitter?.emit('toast', { error: e });
+    } finally {
+        isLoading.value = false;
+    }
 }
 
 </script>

@@ -123,6 +123,10 @@ onMounted(() => {
         searchQuery.value.type = filteredField.value;
     }
 
+    window?.$emitter?.on("refresh_assets", () => {
+        performSearch()
+    })
+
     performSearch();
 })
 
