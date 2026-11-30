@@ -1,4 +1,5 @@
 <script setup>
+import modifyQueryParameter from '@/modules/routerHelpers';
 import api from '@/services/api';
 import { onMounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
@@ -69,7 +70,7 @@ const filterField = (key) => {
     searchQuery.value.skip = 0;
     searchQuery.value.first = 0;
 
-    router.push({ path: router.currentRoute.value.path, query: { type: filteredField.value } })
+    modifyQueryParameter(router, "type", filteredField.value);
 
     performSearch();
 }
