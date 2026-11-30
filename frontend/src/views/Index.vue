@@ -1,5 +1,6 @@
 <script setup>
 import AssetList from '@/components/AssetList.vue';
+import RouterIconButton from '@/components/RouterIconButton.vue';
 import Video from '@/components/Video.vue';
 import api from '@/services/api';
 import { useAuthStore } from '@/stores/auth';
@@ -83,22 +84,12 @@ const loadVideos = async () => {
         <Video v-for="video in videos" :video="video" :key="video.id" />
     </div>
 
-    <Button severity="secondary" as-child v-slot="slotProps" variant="text">
-        <RouterLink :to="'/videos'" :class="`${slotProps.class} flex-1`">
-            <span class="material-symbols-outlined">videocam</span>
-            View all videos
-        </RouterLink>
-    </Button>
+    <RouterIconButton severity="secondary" variant="text" icon="videocam" label="View all videos" route="/videos" />
 
     <h2 class="text-xl mt-4">Latest assets</h2>
     <p class="text-gray-400 text-xs">The 10 latest assets</p>
 
     <AssetList :limit="10" />
-    <Button severity="secondary" as-child v-slot="slotProps" variant="text">
-        <RouterLink :to="'/assets'" :class="`${slotProps.class} flex-1`">
-            <span class="material-symbols-outlined">folder</span>
-            View all assets
-        </RouterLink>
-    </Button>
+    <RouterIconButton severity="secondary" variant="text" icon="folder" label="View all assets" route="/assets" />
 
 </template>

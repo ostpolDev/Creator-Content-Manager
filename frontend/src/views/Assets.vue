@@ -1,5 +1,6 @@
 <script setup>
 import AssetList from '@/components/AssetList.vue';
+import RouterIconButton from '@/components/RouterIconButton.vue';
 import bytesToSize from '@/modules/helpers';
 import api from '@/services/api';
 import { onMounted, ref } from 'vue';
@@ -46,45 +47,12 @@ const playRandom = async () => {
     <p class="text-xs text-gray-400" v-else>There are currently {{ assetStats.count.toLocaleString() }} assets registered, totaling <span :title="`${assetStats.size.toLocaleString()} B`">{{ bytesToSize(assetStats.size) }}</span> in size</p>
 
     <div class="mt-4 flex gap-2">
-        <Button severity="secondary" as-child v-slot="slotProps">
-            <RouterLink :to="'/assets/batches'" :class="`${slotProps.class} flex-1`">
-                <span class="material-symbols-outlined">folder</span>
-                Batches
-            </RouterLink>
-        </Button>
-        <Button severity="secondary" as-child v-slot="slotProps">
-            <RouterLink :to="'/assets/batches?type=album'" :class="`${slotProps.class} flex-1`">
-                <span class="material-symbols-outlined">album</span>
-                Albums
-            </RouterLink>
-        </Button>
-        <Button severity="secondary" as-child v-slot="slotProps">
-            <RouterLink :to="'/assets/playlists'" :class="`${slotProps.class} flex-1`">
-                <span class="material-symbols-outlined">playlist_add</span>
-                Playlists
-            </RouterLink>
-        </Button>
-        <Button severity="secondary" as-child v-slot="slotProps" :disabled="isLoadingRandom" @click="viewRandom">
-            <RouterLink :to="'/assets/random'" :class="`${slotProps.class} flex-1`">
-                <span class="material-symbols-outlined animate-spin" v-if="isLoadingRandom">progress_activity</span>
-                <span class="material-symbols-outlined" v-else>shuffle</span>
-                View random
-            </RouterLink>
-        </Button>
-        <Button severity="secondary" as-child v-slot="slotProps" :disabled="isDownloadingRandom" @click="downloadRandom">
-            <RouterLink :to="'/assets/random'" :class="`${slotProps.class} flex-1`" @click="">
-                <span class="material-symbols-outlined animate-spin" v-if="isDownloadingRandom">progress_activity</span>
-                <span class="material-symbols-outlined" v-else>download</span>
-                Download random
-            </RouterLink>
-        </Button>
-        <Button severity="secondary" as-child v-slot="slotProps" :disabled="isLoadingPlayRandom" @click="playRandom">
-            <RouterLink :to="'/assets/random'" :class="`${slotProps.class} flex-1`" @click="">
-                <span class="material-symbols-outlined animate-spin" v-if="isLoadingPlayRandom">progress_activity</span>
-                <span class="material-symbols-outlined" v-else>{{ isPlaying ? 'pause' : 'play_arrow' }}</span>
-                Play random
-            </RouterLink>
-        </Button>
+        <RouterIconButton btn-class="flex-1" severity="secondary" icon="folder" route="/assets/batches" label="Batches" />
+        <RouterIconButton btn-class="flex-1" icon="album" route="/assets/batches?type=album" label="Albums" />
+        <RouterIconButton btn-class="flex-1" icon="playlist_add" route="/assets/playlists" label="Playlists" />
+        <RouterIconButton btn-class="flex-1" icon="shuffle" label="View random" :loading="isLoadingRandom" @click="viewRandom" />
+        <RouterIconButton btn-class="flex-1" icon="download" label="Download random" :loading="isDownloadingRandom" @click="downloadRandom" />
+        <RouterIconButton btn-class="flex-1" :icon="isPlaying ? 'pause' : 'play_arrow'" label="Play random" :loading="isLoadingPlayRandom" @click="playRandom" />
     </div>
 
     <Button severity="secondary" @click="uploadAssets" fluid class="mt-2">
