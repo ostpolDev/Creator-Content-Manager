@@ -96,6 +96,25 @@ watch(search, () => {
     }, 500)
 })
 
+const toggleLike = async (id) => {
+    if (!id) return;
+    const index = assets.value.findIndex(x => x.id == id);
+    if (index === -1) return;
+
+    assets.value[index].loading = true;
+
+    try {
+
+        const res = await api.post("/api/assets/like", { asset: id });
+        assets.value[index].liked = res.data.isLiked;
+
+    } catch (e) {
+        window?.$emitter?.emit('toast', { error: e });
+    } finally {
+        assets.value[index].loading = false;
+    }
+}
+
 </script>
 
 <template>
@@ -122,8 +141,9 @@ watch(search, () => {
                     <Button size="small" severity="secondary" icon-only outlined>
                         <span class="material-symbols-outlined">download</span>
                     </Button>
-                    <Button size="small" :severity="column.data.liked ? 'contrast' : 'secondary'" icon-only :outlined="!column.data.liked">
-                        <span class="material-symbols-outlined">{{ column.data.liked ? 'star_shine' : 'star' }}</span>
+                    <Button size="small" :severity="column.data.liked ? 'contrast' : 'secondary'" icon-only :outlined="!column.data.liked" @click="toggleLike(column.data.id)" :disabled="column.data.loading">
+                        <span class="material-symbols-outlined animate-spin" v-if="column.data.loading">progress_activity</span>
+                        <span class="material-symbols-outlined" v-else>{{ column.data.liked ? 'star_shine' : 'star' }}</span>
                     </Button>
                 </div>
             </template>
