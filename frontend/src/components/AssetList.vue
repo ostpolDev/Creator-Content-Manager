@@ -120,6 +120,7 @@ onMounted(() => {
     let queryType = router.currentRoute.value.query.type;
     if (filterableFields.value.findIndex(x => x.key == queryType) !== -1) {
         filteredField.value = queryType;
+        searchQuery.value.type = filteredField.value;
     }
 
     performSearch();
