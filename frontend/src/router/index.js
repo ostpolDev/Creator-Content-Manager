@@ -22,7 +22,14 @@ const router = createRouter({
             meta: {
                 isPublic: true
             }
+        },
+        { 
+            path: '/:pathMatch(.*)*',
+            name: "404",
+            component: () => import('@/views/404.vue'),
+            meta: { isPublic: true }
         }
+
     ],
 })
 
