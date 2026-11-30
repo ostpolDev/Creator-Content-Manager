@@ -6,4 +6,5 @@
 
 .material-symbols-outlined {
     font-size: 2ch !important;
+    user-select: none !important;
 }

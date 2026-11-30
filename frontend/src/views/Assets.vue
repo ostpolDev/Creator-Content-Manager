@@ -1,9 +1,10 @@
 <script setup>
+import AssetForm from '@/components/AssetForm.vue';
 import AssetList from '@/components/AssetList.vue';
 import RouterIconButton from '@/components/RouterIconButton.vue';
 import bytesToSize from '@/modules/helpers';
 import api from '@/services/api';
-import { onMounted, ref } from 'vue';
+import { onMounted, ref, withDirectives } from 'vue';
 
 const assetStats = ref({ size: 0, count: 0, success: false });
 
@@ -11,6 +12,9 @@ const isLoadingRandom = ref(false);
 const isDownloadingRandom = ref(false);
 const isLoadingPlayRandom = ref(false);
 const isPlaying = ref(false);
+
+const showUploadModal = ref(false);
+const uploadModalHeader = ref("Upload assets");
 
 onMounted(() => {
     loadAssetStats();
@@ -42,6 +46,10 @@ const playRandom = async () => {
 </script>
 
 <template>
+    <Dialog v-model:visible="showUploadModal" modal :header="uploadModalHeader" :style="{maxWidth: '50rem', width: '100%'}">
+        <AssetForm />
+    </Dialog>
+
     <h1 class="text-2xl">Assets</h1>
     <Skeleton height="12px" v-if="!assetStats.success" />
     <p class="text-xs text-gray-400" v-else>There are currently {{ assetStats.count.toLocaleString() }} assets registered, totaling <span :title="`${assetStats.size.toLocaleString()} B`">{{ bytesToSize(assetStats.size) }}</span> in size</p>
@@ -55,7 +63,7 @@ const playRandom = async () => {
         <RouterIconButton btn-class="flex-1" :icon="isPlaying ? 'pause' : 'play_arrow'" label="Play random" :loading="isLoadingPlayRandom" @click="playRandom" />
     </div>
 
-    <Button severity="secondary" @click="uploadAssets" fluid class="mt-2">
+    <Button severity="secondary" @click="showUploadModal = true" fluid class="mt-2">
         <span class="material-symbols-outlined">upload</span>
         Upload new assets
     </Button>

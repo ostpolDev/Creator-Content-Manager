@@ -30,9 +30,6 @@ const props = defineProps({
 
 const refProps = ref({ ...props });
 
-console.log(refProps);
-
-
 watch(props, (val) => refProps.value = { ...refProps.value, ...val });
 
 </script>

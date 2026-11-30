@@ -698,6 +698,10 @@ router.get("/stats", async (req, res, next) => {
     }
 })
 
+router.get("/fileTypes", (req, res) => {
+    return res.status(200).json({ success: true, types: assetHelpers.fileTypes, licenseTypes: assetHelpers.licenseTypes, assetTypes: assetHelpers.assetTypeDescriptors });
+})
+
 router.use("/playlists", require('./api_playlists.js'));
 
 module.exports = router;

@@ -15,6 +15,7 @@ const pgSession = require('connect-pg-simple')(session);
 const database = require('./modules/database');
 const { VERSION_STRING, VERSION } = require('./modules/data');
 const history = require('connect-history-api-fallback');
+const cors = require('cors');
 
 //#endregion
 
@@ -41,6 +42,11 @@ const app = express();
 app.use(compression({filter: shouldCompress}));
 
 app.use(history());
+
+app.use(cors({
+    origin: ["http://10.0.0.8:5173", "http://10.0.0.8/", "http://localhost/", "localhost", "https://localhost"],
+    credentials: true
+}))
 
 function shouldCompress(req, res) {
     if (req.headers["x-no-compression"]) {

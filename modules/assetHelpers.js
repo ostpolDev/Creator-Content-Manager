@@ -5,7 +5,14 @@ const { escapeRegExp } = require("./textHelpers");
 const commonToReplace = ["y2matecom", "redditsavecom", "y2mate.com", "redditsave.com", "[Mpgun.com]", "[mpgun.com]", "Mpgun.com", "mpgun.com"];
 
 const fileTypes = [".jpg", ".png", ".mp3", ".mp4", ".wmv", ".webp", ".ogg", ".jpeg", ".pdn", ".wav", ".txt", ".md", ".pdf", ".doc", ".docx"];
-const assetTypes = ["music", "soundEffect", "video", "image", "text", "user", "fav"];
+const assetTypeDescriptors = {
+    "music": "Music",
+    "soundEffect": "Sound effect",
+    "video": "Video",
+    "image": "Image",
+    "text": "Text / Document"
+}
+const assetTypes = [...Object.keys(assetTypeDescriptors), "user", "fav"];
 const licenseTypes = {
     "None": {},
     "Attribution": { url: "https://creativecommons.org/licenses/by/4.0", icon: "/img/cc/att-88x31.png", msg: "You are free to use and share commercially, but you must provide credit." },
@@ -74,4 +81,4 @@ function ParseLegalText(legal, asset) {
     return legal;
 }
 
-module.exports = { fileTypes, assetTypes, licenseTypes, TriggerDownload, TriggerMassDownload, ParseLegalText }
+module.exports = { fileTypes, assetTypes, licenseTypes, TriggerDownload, TriggerMassDownload, ParseLegalText, assetTypeDescriptors }
