@@ -55,13 +55,13 @@ const playRandom = async () => {
         <Button severity="secondary" as-child v-slot="slotProps">
             <RouterLink :to="'/assets/batches?type=album'" :class="`${slotProps.class} flex-1`">
                 <span class="material-symbols-outlined">album</span>
-                Batches
+                Albums
             </RouterLink>
         </Button>
         <Button severity="secondary" as-child v-slot="slotProps">
             <RouterLink :to="'/assets/playlists'" :class="`${slotProps.class} flex-1`">
                 <span class="material-symbols-outlined">playlist_add</span>
-                Batches
+                Playlists
             </RouterLink>
         </Button>
         <Button severity="secondary" as-child v-slot="slotProps" :disabled="isLoadingRandom" @click="viewRandom">
