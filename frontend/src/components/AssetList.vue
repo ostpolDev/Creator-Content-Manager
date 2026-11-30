@@ -2,8 +2,8 @@
 import api from '@/services/api';
 import { onMounted, ref, watch } from 'vue';
 
-const { searchParam, sortField, sortOrder, hasLoadMore, limit, filterable, sortable } = defineProps([
-    'searchParam', 'sortField', 'sortOrder', 'hasLoadMore', 'limit', 'filterable', 'sortable'
+const { searchParam, sortField, sortOrder, hasLoadMore, limit, filterable, sortable, searchable } = defineProps([
+    'searchParam', 'sortField', 'sortOrder', 'hasLoadMore', 'limit', 'filterable', 'sortable', 'searchable'
 ]);
 
 const assets = ref([]);
@@ -33,7 +33,7 @@ const performSearch = async (append) => {
     });
     const res = await api.get(`/api/assets/list?${query.toString()}`);
 
-    if (append) {
+    if (append === true) {
         assets.value.push(...res.data.items);
     } else {
         assets.value = res.data.items;
@@ -42,6 +42,11 @@ const performSearch = async (append) => {
     reachedEnd.value = res.data.reachedEnd;
 
     isLoading.value = false;
+}
+
+const onSort = (data) => {
+    searchQuery.value = { ...searchQuery.value, sortField: data.sortField, sortOrder: data.sortOrder, skip: 0, first: 0 }
+    performSearch(false);
 }
 
 onMounted(() => {
@@ -80,10 +85,34 @@ const onCellEditComplete = async (e) => {
     
 }
 
+let searchTimeout;
+
+watch(search, () => {
+    clearTimeout(searchTimeout);
+    searchTimeout = setTimeout(() => {
+        searchQuery.value.skip = 0;
+        searchQuery.value.search = search.value;
+        performSearch();
+    }, 500)
+})
+
 </script>
 
 <template>
-    <DataTable :value="assets" class="my-2" :loading="isLoading" lazy table-style="min-width: 50rem" data-key="id" edit-mode="cell" @cell-edit-complete="onCellEditComplete" >
+    <div class="mt-3 flex justify-end gap-2" v-if="searchable">
+        <IconField>
+            <InputIcon>
+                <span class="material-symbols-outlined">search</span>
+            </InputIcon>
+            <InputText v-model="search" size="small" placeholder="Search..." />
+        </IconField>
+        <Button severity="secondary" icon-only size="small" @click="performSearch">
+            <span class="material-symbols-outlined">refresh</span>
+        </Button>
+    </div>
+    <DataTable :value="assets" class="my-2" :loading="isLoading" lazy
+        table-style="min-width: 50rem" data-key="id" edit-mode="cell" @cell-edit-complete="onCellEditComplete"
+        @sort="onSort" :sort-order="searchQuery.sortOrder" :sort-field="searchQuery.sortField">
         <Column header="Action">
             <template #body="column">
                 <div class="flex gap-2">
@@ -99,7 +128,7 @@ const onCellEditComplete = async (e) => {
                 </div>
             </template>
         </Column>
-        <Column header="Name" field="name">
+        <Column header="Name" field="name" :sortable="sortable">
             <template #body="column">
                 <RouterLink :to="`/assets/view/${column.data.id}`">
                     {{ column.data.name }}
@@ -117,7 +146,7 @@ const onCellEditComplete = async (e) => {
                 </RouterLink>
             </template>
         </Column>
-        <Column header="Uploaded" field="created_at">
+        <Column header="Uploaded" field="created_at" :sortable="sortable">
             <template #body="column">
                 {{ new Date(column.data.created_at).toLocaleString() }}
             </template>

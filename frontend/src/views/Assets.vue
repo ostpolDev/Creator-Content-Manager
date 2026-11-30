@@ -95,5 +95,5 @@ const playRandom = async () => {
     <h2 class="text-xl mt-8">Asset search</h2>
     <p class="text-xs text-gray-400">Search through all of the existing assets here.</p>
 
-    <AssetList :has-load-more="true" :limit="50" :filterable="true" :sortable="true" />
+    <AssetList :has-load-more="true" :limit="50" :filterable="true" :sortable="true" :searchable="true" />
 </template>
