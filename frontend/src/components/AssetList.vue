@@ -15,9 +15,58 @@ const searchQuery = ref({
     skip: 0,
     search: "",
     sortField: sortField || "created_at",
-    sortOrder: sortOrder || -1
+    sortOrder: sortOrder || -1,
+    type: ""
 })
 const reachedEnd = ref(false);
+
+const filterableFields = ref([
+    {
+        label: "Music",
+        icon: "music_note",
+        key: "music"
+    },
+    {
+        label: "Sound effects",
+        icon: "volume_up",
+        key: "soundEffect"
+    },
+    {
+        label: "Images",
+        icon: "image",
+        key: "image"
+    },
+    {
+        label: "Videos",
+        icon: "videocam",
+        key: "video"
+    },
+    {
+        label: "Documents",
+        icon: "description",
+        key: "text"
+    },
+    {
+        label: "My assets",
+        icon: "person",
+        key: "user"
+    },
+    {
+        label: "Favorites",
+        icon: "star",
+        key: "fav"
+    }
+]);
+
+const filteredField = ref("");
+
+const filterField = (key) => {
+    filteredField.value = key == filteredField.value ? "" : key;
+    searchQuery.value.type = filteredField.value;
+    searchQuery.value.skip = 0;
+    searchQuery.value.first = 0;
+    performSearch();
+}
 
 watch(() => searchParam, (val) => search.value = val);
 
@@ -29,7 +78,8 @@ const performSearch = async (append) => {
         limit: searchQuery.value.rows,
         q: searchQuery.value.search,
         sort: searchQuery.value.sortField,
-        order: searchQuery.value.sortOrder
+        order: searchQuery.value.sortOrder,
+        type: searchQuery.value.type
     });
     const res = await api.get(`/api/assets/list?${query.toString()}`);
 
@@ -129,6 +179,13 @@ const toggleLike = async (id) => {
             <span class="material-symbols-outlined">refresh</span>
         </Button>
     </div>
+    <div class="flex mt-3 gap-4 justify-center" v-if="filterable">
+        <Button icon-only v-for="field in filterableFields" :key="field.key" v-tooltip="field.label" size="large"
+            rounded :outlined="filteredField != field.key"
+            :severity="filteredField != field.key ? 'secondary' : 'success'" @click="filterField(field.key)">
+            <span class="material-symbols-outlined">{{ field.icon }}</span>
+        </Button>
+    </div>
     <DataTable :value="assets" class="my-2" :loading="isLoading" lazy
         table-style="min-width: 50rem" data-key="id" edit-mode="cell" @cell-edit-complete="onCellEditComplete"
         @sort="onSort" :sort-order="searchQuery.sortOrder" :sort-field="searchQuery.sortField">
@@ -184,6 +241,10 @@ const toggleLike = async (id) => {
                 {{ isLoading ? 'Loading...' : 'Load more' }}
             </Button>
             <span v-else class="text-gray-400 text-xs">End reached</span>
+        </template>
+
+        <template #empty>
+            <p>No assets found for your current filters</p>
         </template>
     </DataTable>
 </template>
