@@ -85,42 +85,51 @@ const items = ref([
             },
             {
                 label: "Batches",
-                icon: "folder"
+                icon: "folder",
+                route: "/assets/batches"
             },
             {
                 label: "Albums",
-                icon: "album"
+                icon: "album",
+                route: "/assets/batches?type=album"
             },
             {
                 label: "Music",
-                icon: "music_note"
+                icon: "music_note",
+                route: "/assets?type=music"
             },
             {
                 label: "Sound effects",
-                icon: "volume_up"
+                icon: "volume_up",
+                route: "/assets?type=soundEffect"
             },
             {
                 label: "Images",
-                icon: "image"
+                icon: "image",
+                route: "/assets?type=image"
             },
             {
                 label: "Videos",
-                icon: "videocam"
+                icon: "videocam",
+                route: "/assets?type=video"
             },
             {
                 label: "Documents",
-                icon: "description"
+                icon: "description",
+                route: "/assets?type=text"
             },
             {
                 separator: true
             },
             {
                 label: "My assets",
-                icon: "person"
+                icon: "person",
+                route: "/assets?type=user"
             },
             {
                 label: "Favorites",
-                icon: "star"
+                icon: "star",
+                route: "/assets?type=fav"
             },
             {
                 label: "Playlists",

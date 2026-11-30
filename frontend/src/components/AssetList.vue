@@ -1,10 +1,13 @@
 <script setup>
 import api from '@/services/api';
 import { onMounted, ref, watch } from 'vue';
+import { useRouter } from 'vue-router';
 
 const { searchParam, sortField, sortOrder, hasLoadMore, limit, filterable, sortable, searchable } = defineProps([
     'searchParam', 'sortField', 'sortOrder', 'hasLoadMore', 'limit', 'filterable', 'sortable', 'searchable'
 ]);
+
+const router = useRouter();
 
 const assets = ref([]);
 const search = ref(searchParam);
@@ -65,6 +68,9 @@ const filterField = (key) => {
     searchQuery.value.type = filteredField.value;
     searchQuery.value.skip = 0;
     searchQuery.value.first = 0;
+
+    router.push({ path: router.currentRoute.value.path, query: { type: filteredField.value } })
+
     performSearch();
 }
 
@@ -100,6 +106,11 @@ const onSort = (data) => {
 }
 
 onMounted(() => {
+    let queryType = router.currentRoute.value.query.type;
+    if (filterableFields.value.findIndex(x => x.key == queryType) !== -1) {
+        filteredField.value = queryType;
+    }
+
     performSearch();
 })
 
