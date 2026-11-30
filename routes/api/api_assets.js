@@ -702,6 +702,83 @@ router.get("/fileTypes", (req, res) => {
     return res.status(200).json({ success: true, types: assetHelpers.fileTypes, licenseTypes: assetHelpers.licenseTypes, assetTypes: assetHelpers.assetTypeDescriptors });
 })
 
+router.get("/fullinfo/:id", async (req, res, next) => {
+    try {
+
+        let asset = await knex("assets").where({"assets.id": req.params.id})
+            .innerJoin("asset_infos", "asset_infos.id", "=", "assets.id")
+            .innerJoin("users", "users.id", "=", "assets.added_by")
+            .innerJoin("batches", "batches.id", "=", "assets.batch")
+            .limit(1)
+            .select([
+                "assets.*",
+                "asset_infos.*",
+                "users.id as author_id", "users.username as author_username", "users.display_name as author_display_name", "users.profile_image_url as author_image_url",
+                "batches.name as batch_name"
+            ]);
+        if (!asset[0]) {
+            return next();
+        }
+        
+
+        asset[0].description = textHelpers.UnzipString(asset[0].description, asset[0].compression);
+        asset[0].rendered_description = textHelpers.UnzipString(asset[0].rendered_description, asset[0].compression);
+        asset[0].legal_information = assetHelpers.ParseLegalText(textHelpers.UnzipString(asset[0].legal_information, asset[0].compression), asset[0]);
+        
+        let channel;
+        if (asset[0].resource_id && asset[0].resource_id != "GLOBAL") {
+            let channelCheck = await knex("channels").where({id: asset[0].resource_id}).limit(1).select(["name", "id"]);
+            if (channelCheck[0]) {
+                channel = channelCheck[0];
+            }
+        }
+
+        let commentCount = await GetCachedNumber(`A:${asset[0].id}-comment_count`, async () => {
+            let newCount = await knex("comments").where({target: `A:${asset[0].id}`}).count("id as CNT");
+            return newCount[0].CNT;
+        })
+
+        const channels = await knex("channel_members").where({user: req.user.id})
+            .innerJoin("channels", "channels.id", "=", "channel_members.channel")
+            .select(["channels.id", "channels.name"])
+
+        const downloadCount = await knex("downloads").where({asset: asset[0].id, user: req.user.id}).select(["count", "updated_at"]).limit(1);
+
+        const videoCount = await GetCachedNumber(`A:${asset[0].id}-video_count-${req.user.id}`, async () => {
+            const videoCount = await knex("video_assets")
+                .innerJoin("videos", "videos.id", "=", "video_assets.video")
+                .whereIn("videos.channel", channels.map(x => x.id)).andWhere("video_assets.asset", "=", asset[0].id).count("videos.id as CNT");
+            
+            return videoCount[0].CNT;
+        })
+
+
+        // TODO: Maybe cache?
+        const noteCount = await knex("asset_notes").where({"asset_notes.asset_id": asset[0].id, "notes.author": req.user.id})
+            .innerJoin("notes", "notes.id", "=", "asset_notes.note_id")
+            .count("notes.id as CNT");
+
+        return res.status(200).json({
+            success: true,
+            asset: asset[0],
+            isAuthor: asset[0].added_by == req.user.id,
+            licenseTypes: assetHelpers.licenseTypes,
+            channel: channel ? channel : asset[0].resource_id == "GLOBAL" ? "GLOBAL" : null,
+            channels,
+            numbers: {
+                commentCount,
+                downloadCount: downloadCount[0] ? downloadCount[0].count : -1,
+                lastDownload: downloadCount[0] ? downloadCount[0].updated_at : -1,
+                videoCount,
+                noteCount: noteCount[0].CNT
+            }
+        })
+
+    } catch (e) {
+        return next(e);
+    }
+})
+
 router.use("/playlists", require('./api_playlists.js'));
 
 module.exports = router;

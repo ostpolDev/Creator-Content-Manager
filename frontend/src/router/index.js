@@ -14,6 +14,11 @@ const router = createRouter({
             name: "Assets",
             component: () => import("@/views/Assets.vue")
         },
+        {
+            path: "/assets/view/:id",
+            name: "View asset",
+            component: () => import("@/views/assets/View.vue")
+        },
 
         {
             path: "/login",

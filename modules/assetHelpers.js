@@ -24,6 +24,8 @@ const licenseTypes = {
     "CC0": { url: "https://creativecommons.org/publicdomain/zero/1.0/", icon: "/img/cc/public-88x31.png", msg: "The person who associated a work with this deed has dedicated the work to the public domain by waiving all of their rights to the work worldwide under copyright law, including all related and neighboring rights, to the extent allowed by law." }
 }
 
+const VIEWS = ["videos", "comments", "references", "playlists", "notes"];
+
 async function TriggerDownload(assetId, userId) {
     try {
 
@@ -81,4 +83,4 @@ function ParseLegalText(legal, asset) {
     return legal;
 }
 
-module.exports = { fileTypes, assetTypes, licenseTypes, TriggerDownload, TriggerMassDownload, ParseLegalText, assetTypeDescriptors }
+module.exports = { fileTypes, assetTypes, licenseTypes, TriggerDownload, TriggerMassDownload, ParseLegalText, assetTypeDescriptors, VIEWS }
