@@ -5,15 +5,20 @@ import RouterIconButton from '@/components/RouterIconButton.vue';
 import bytesToSize from '@/modules/helpers';
 import api from '@/services/api';
 import { onMounted, ref, withDirectives } from 'vue';
+import { useRouter } from 'vue-router';
 
 const assetStats = ref({ size: 0, count: 0, success: false });
+
+const router = useRouter();
 
 const isLoadingRandom = ref(false);
 const isDownloadingRandom = ref(false);
 const isLoadingPlayRandom = ref(false);
 const isPlaying = ref(false);
 
-const showUploadModal = ref(false);
+const focus = ref(router.currentRoute.value.query.focus);
+
+const showUploadModal = ref(focus.value == 'add');
 const uploadModalHeader = ref("Upload assets");
 
 onMounted(() => {
@@ -68,8 +73,8 @@ const playRandom = async () => {
         Upload new assets
     </Button>
 
-    <h2 class="text-xl mt-8">Asset search</h2>
+    <h2 class="text-xl mt-8" id="asset-search">Asset search</h2>
     <p class="text-xs text-gray-400">Search through all of the existing assets here.</p>
 
-    <AssetList :has-load-more="true" :limit="50" :filterable="true" :sortable="true" :searchable="true" />
+    <AssetList :has-load-more="true" :limit="50" :filterable="true" :sortable="true" :searchable="true" :autofocus-search="focus == 'search'" />
 </template>

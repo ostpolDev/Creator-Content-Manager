@@ -74,11 +74,13 @@ const items = ref([
             },
             {
                 label: "Add",
-                icon: "add"
+                icon: "add",
+                route: "/assets?focus=add"
             },
             {
                 label: "Search",
-                icon: "search"
+                icon: "search",
+                route: "/assets#asset-search?focus=search"
             },
             {
                 separator: true

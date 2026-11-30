@@ -5,8 +5,8 @@ import { useAuthStore } from '@/stores/auth';
 import { onMounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 
-const { searchParam, sortField, sortOrder, hasLoadMore, limit, filterable, sortable, searchable, userid } = defineProps([
-    'searchParam', 'sortField', 'sortOrder', 'hasLoadMore', 'limit', 'filterable', 'sortable', 'searchable', 'userid'
+const { searchParam, sortField, sortOrder, hasLoadMore, limit, filterable, sortable, searchable, userid, autofocusSearch } = defineProps([
+    'searchParam', 'sortField', 'sortOrder', 'hasLoadMore', 'limit', 'filterable', 'sortable', 'searchable', 'userid', 'autofocusSearch'
 ]);
 
 const router = useRouter();
@@ -200,7 +200,7 @@ const toggleLike = async (id) => {
             <InputIcon>
                 <span class="material-symbols-outlined">search</span>
             </InputIcon>
-            <InputText v-model="search" size="small" placeholder="Search..." />
+            <InputText v-model="search" size="small" placeholder="Search..." :autofocus="autofocusSearch" />
         </IconField>
         <Button severity="secondary" icon-only size="small" @click="performSearch">
             <span class="material-symbols-outlined">refresh</span>
