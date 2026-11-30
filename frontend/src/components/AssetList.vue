@@ -1,11 +1,12 @@
 <script setup>
 import modifyQueryParameter from '@/modules/routerHelpers';
 import api from '@/services/api';
+import { useAuthStore } from '@/stores/auth';
 import { onMounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 
-const { searchParam, sortField, sortOrder, hasLoadMore, limit, filterable, sortable, searchable } = defineProps([
-    'searchParam', 'sortField', 'sortOrder', 'hasLoadMore', 'limit', 'filterable', 'sortable', 'searchable'
+const { searchParam, sortField, sortOrder, hasLoadMore, limit, filterable, sortable, searchable, userid } = defineProps([
+    'searchParam', 'sortField', 'sortOrder', 'hasLoadMore', 'limit', 'filterable', 'sortable', 'searchable', 'userid'
 ]);
 
 const router = useRouter();
@@ -23,6 +24,8 @@ const searchQuery = ref({
     type: ""
 })
 const reachedEnd = ref(false);
+
+const auth = useAuthStore();
 
 const filterableFields = ref([
     {
@@ -88,6 +91,13 @@ const performSearch = async (append) => {
         order: searchQuery.value.sortOrder,
         type: searchQuery.value.type
     });
+
+    if (userid) {
+        query.set("ref", userid);
+    } else if (searchQuery.value.type == "fav" || searchQuery.value.type == "user") {
+        query.set("ref", auth.user.id);
+    }
+
     const res = await api.get(`/api/assets/list?${query.toString()}`);
 
     if (append === true) {
