@@ -41,7 +41,16 @@ const app = express();
 
 app.use(compression({filter: shouldCompress}));
 
-app.use(history());
+app.use(history({
+    rewrites: [
+        {
+            from: /^\/api\/.*$/,
+            to: (ctx) => {
+                return ctx.parsedUrl.path
+            }
+        }
+    ]
+}));
 
 app.use(cors({
     origin: ["http://10.0.0.8:5173", "http://10.0.0.8/", "http://localhost/", "localhost", "https://localhost"],

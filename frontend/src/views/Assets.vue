@@ -2,7 +2,7 @@
 import AssetForm from '@/components/AssetForm.vue';
 import AssetList from '@/components/AssetList.vue';
 import RouterIconButton from '@/components/RouterIconButton.vue';
-import bytesToSize from '@/modules/helpers';
+import { bytesToSize } from '@/modules/helpers';
 import api from '@/services/api';
 import { onMounted, ref, withDirectives } from 'vue';
 import { useRouter } from 'vue-router';

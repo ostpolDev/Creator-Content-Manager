@@ -779,6 +779,26 @@ router.get("/fullinfo/:id", async (req, res, next) => {
     }
 })
 
+router.get("/get/:id", async (req, res, next) => {
+    try {
+
+        let asset = await knex("assets").where({id: req.params.id}).limit(1).select(["id", "path"]);
+        if (!asset[0]) {
+            return next();
+        }
+
+        let assetFilePath = path.join(paths.uploads, asset[0].path);
+        if (!fs.existsSync(assetFilePath)) {
+            return next();
+        }
+
+        return res.sendFile(assetFilePath);
+
+    } catch (e) {
+        return next(e);
+    }
+})
+
 router.use("/playlists", require('./api_playlists.js'));
 
 module.exports = router;

@@ -1,4 +1,5 @@
 <script setup>
+import { toURL } from '@/modules/helpers';
 import api from '@/services/api';
 import { onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
@@ -13,6 +14,7 @@ const breadcrumb = ref([
     { icon: "description", url: "/assets", label: "Assets" },
 ])
 const home = ref(null);
+const getURL = ref("");
 
 const loadAsset = async (id) => {
     isLoading.value = true;
@@ -32,6 +34,8 @@ const loadAsset = async (id) => {
         breadcrumb.value.push(
             { icon: "description", label: response.data.asset.name, url: `/assets/view/${encodeURIComponent(response.data.asset.id)}` }
         )
+
+        getURL.value = toURL(`api/assets/get/${encodeURIComponent(res.value.asset.id)}`);  
 
     } catch (e) {
         window?.$emitter?.emit('toast', { error: e });
@@ -70,11 +74,19 @@ onMounted(() => {
             <h1 class="text-2xl">{{ res.asset.name }}</h1>
             <p class="text-xs" style="text-transform: capitalize;">{{ res.asset.type }}</p>
 
+            <audio v-if="res.asset.type == 'music' || res.asset.type == 'soundEffect'" :src="getURL" class="block w-full" controls />
+            <a v-else-if="res.asset.type == 'image'" :href="getURL" class="block">
+                <img class="assetImage" :src="getURL" :alt="res.asset.name">
+            </a>
+            <video v-else-if="res.asset.type == 'video'" :src="getURL" class="block mx-auto max-w-full max-h-[25dvh]"></video>
+            <!-- TODO: Document files -->
+
             <pre class="my-4" v-if="res.asset.rendered_description" v-html="res.asset.rendered_description" />
 
             <Panel header="Legal information" class="mt-4" v-if="res.asset.legal_information">
                 <p>{{ res.asset.legal_information }}</p>
             </Panel>
+            
         </section>
         <aside>
 
@@ -99,4 +111,13 @@ onMounted(() => {
 pre {
     white-space: wrap;
 }
+
+img.assetImage {
+    max-height: 400px;
+    width: auto;
+    height: 100%;
+    display: block;
+    margin-inline: auto;
+}
+
 </style>
