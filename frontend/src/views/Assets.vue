@@ -17,6 +17,7 @@ const isLoadingPlayRandom = ref(false);
 const isPlaying = ref(false);
 
 const focus = ref(router.currentRoute.value.query.focus);
+const query = ref(router.currentRoute.value.query.q);
 
 const showUploadModal = ref(focus.value == 'add');
 const uploadModalHeader = ref("Upload assets");
@@ -76,5 +77,5 @@ const playRandom = async () => {
     <h2 class="text-xl mt-8" id="asset-search">Asset search</h2>
     <p class="text-xs text-gray-400">Search through all of the existing assets here.</p>
 
-    <AssetList :has-load-more="true" :limit="50" :filterable="true" :sortable="true" :searchable="true" :autofocus-search="focus == 'search'" />
+    <AssetList :has-load-more="true" :limit="50" :filterable="true" :sortable="true" :searchable="true" :autofocus-search="focus == 'search'" :searchParam="query" />
 </template>

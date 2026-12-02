@@ -18,7 +18,7 @@ const searchQuery = ref({
     first: 0,
     rows: limit || 25,
     skip: 0,
-    search: "",
+    search: searchParam && searchParam.trim() ? searchParam : "",
     sortField: sortField || "created_at",
     sortOrder: sortOrder || -1,
     type: ""
@@ -201,6 +201,9 @@ const toggleLike = async (id) => {
                 <span class="material-symbols-outlined">search</span>
             </InputIcon>
             <InputText v-model="search" size="small" placeholder="Search..." :autofocus="autofocusSearch" />
+            <InputIcon class="cursor-pointer" @click="search = ''">
+                <span class="material-symbols-outlined">close</span>
+            </InputIcon>
         </IconField>
         <Button severity="secondary" icon-only size="small" @click="performSearch">
             <span class="material-symbols-outlined">refresh</span>

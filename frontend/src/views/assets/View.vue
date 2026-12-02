@@ -1,4 +1,5 @@
 <script setup>
+import AssetInfoPanel from '@/components/AssetInfoPanel.vue';
 import { toURL } from '@/modules/helpers';
 import api from '@/services/api';
 import { onMounted, ref } from 'vue';
@@ -83,13 +84,19 @@ onMounted(() => {
 
             <pre class="my-4" v-if="res.asset.rendered_description" v-html="res.asset.rendered_description" />
 
+            <div class="flex items-center gap-1" v-if="res.asset.tags">
+                <Tag severity="secondary" v-for="tag in res.asset.tags.split(',').map(x => x.trim())">
+                    <RouterLink :to="`/assets?q=${encodeURIComponent(tag)}`">{{ tag }}</RouterLink>
+                </Tag>
+            </div>
+
             <Panel header="Legal information" class="mt-4" v-if="res.asset.legal_information">
                 <p>{{ res.asset.legal_information }}</p>
             </Panel>
             
         </section>
         <aside>
-
+            <AssetInfoPanel :info="res" />
         </aside>
     </section>
     <!-- <BlockUI :blocked="isLoading || !asset">
