@@ -118,14 +118,16 @@ onMounted(async () => {
                 <img class="assetImage" :src="getURL" :alt="res.asset.name">
             </a>
             <video v-else-if="res.asset.type == 'video'" :src="getURL" class="block mx-auto max-w-full max-h-[25dvh]"></video>
-            <!-- TODO: Document files -->
+            <Panel header="Content" v-else-if="res.asset.type == 'text'">
+                <!-- TODO: Text assets -->
+            </Panel>
 
             <pre class="my-4" v-if="res.asset.rendered_description" v-html="res.asset.rendered_description" />
 
             <div class="flex items-center gap-1" v-if="res.asset.tags">
                 <span class="material-symbols-outlined">tag</span>
                 <Tag severity="secondary" v-for="tag in res.asset.tags.split(',').map(x => x.trim())">
-                    <RouterLink :to="`/assets?q=${encodeURIComponent(tag)}`">{{ tag }}</RouterLink>
+                    <RouterLink :to="`/assets?q=${encodeURIComponent(tag)}#asset-search`">{{ tag }}</RouterLink>
                 </Tag>
             </div>
 
