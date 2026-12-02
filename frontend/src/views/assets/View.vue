@@ -123,6 +123,7 @@ onMounted(async () => {
             <pre class="my-4" v-if="res.asset.rendered_description" v-html="res.asset.rendered_description" />
 
             <div class="flex items-center gap-1" v-if="res.asset.tags">
+                <span class="material-symbols-outlined">tag</span>
                 <Tag severity="secondary" v-for="tag in res.asset.tags.split(',').map(x => x.trim())">
                     <RouterLink :to="`/assets?q=${encodeURIComponent(tag)}`">{{ tag }}</RouterLink>
                 </Tag>
