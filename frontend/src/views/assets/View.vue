@@ -20,6 +20,11 @@ const breadcrumb = ref([
 const home = ref(null);
 const getURL = ref("");
 
+const TABS = ["videos", "comments", "references", "playlists", "notes"];
+
+const currentTabQuery = router.currentRoute.value.query.tab;
+const currentTab = ref(currentTabQuery ? Math.max(0, TABS.indexOf(currentTabQuery)) : 0);
+
 const loadAsset = async (id) => {
     isLoading.value = true;
 
@@ -131,9 +136,34 @@ onMounted(async () => {
                 </Tag>
             </div>
 
-            <Panel header="Legal information" class="mt-4" v-if="res.asset.legal_information">
+            <Panel header="Legal information" class="my-4" v-if="res.asset.legal_information">
                 <p>{{ res.asset.legal_information }}</p>
             </Panel>
+
+            <Tabs lazy :value="currentTab">
+                <TabList>
+                    <Tab :value="0" class="flex items-center">
+                        <span class="material-symbols-outlined">videocam</span> Videos
+                    </Tab>
+                    <Tab :value="1" class="flex items-center">
+                        <span class="material-symbols-outlined">comment</span> Comments
+                    </Tab>
+                    <Tab :value="2" class="flex items-center">
+                        <span class="material-symbols-outlined">link</span> References
+                    </Tab>
+                    <Tab :value="3" class="flex items-center">
+                        <span class="material-symbols-outlined">playlist_add</span> Playlists
+                    </Tab>
+                    <Tab :value="4" class="flex items-center">
+                        <span class="material-symbols-outlined">note_stack</span> Notes
+                    </Tab>
+                </TabList>
+                <TabPanels unstyled>
+                    <TabPanel :value="0" class="p-2">
+                        
+                    </TabPanel>
+                </TabPanels>
+            </Tabs>
             
         </section>
         <aside>
