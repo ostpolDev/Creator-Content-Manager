@@ -28,6 +28,9 @@ const props = defineProps({
     },
     target: {
         type: String
+    },
+    isExternal: {
+        type: Boolean
     }
 })
 
@@ -39,7 +42,7 @@ watch(props, (val) => refProps.value = { ...refProps.value, ...val });
 
 <template>
     <Button :severity="refProps.severity || 'secondary'" as-child v-slot="slotProps" @click="emit('click')" :disabled="refProps.loading"  v-if="props.route" :variant="variant">
-        <RouterLink :to="refProps.route" :class="`${slotProps.class}${refProps.btnClass ? ` ${refProps.btnClass}` : ''}`" v-if="!refProps.route.startsWith('http')">
+        <RouterLink :to="refProps.route" :class="`${slotProps.class}${refProps.btnClass ? ` ${refProps.btnClass}` : ''}`" v-if="!refProps.route.startsWith('http') && !refProps.isExternal">
             <span class="material-symbols-outlined animate-spin" v-if="refProps.loading">progress_activity</span>
             <span class="material-symbols-outlined" v-else-if="refProps.icon">{{ refProps.icon }}</span>
             {{ refProps.label }}

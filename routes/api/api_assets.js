@@ -799,6 +799,39 @@ router.get("/get/:id", async (req, res, next) => {
     }
 })
 
+router.get("/download/:id", async (req, res, next) => {
+    try {
+
+        let asset = await knex("assets")
+            .innerJoin("asset_infos", "asset_infos.id", "=", "assets.id")
+            .where({"assets.id": req.params.id}).limit(1)
+            .select(["assets.id", "assets.path", "assets.size", "assets.extension", "asset_infos.mime", "assets.name"]);
+        if (!asset[0]) {
+            return next();
+        }
+
+        let assetFilePath = path.join(paths.uploads, asset[0].path);
+        if (!fs.existsSync(assetFilePath)) {
+            return next();
+        }
+
+        await knex("asset_infos").where({id: asset[0].id}).limit(1).increment("downloads", 1);
+
+        await assetHelpers.TriggerDownload(asset[0].id, req.user.id);
+
+        res.setHeader('Content-disposition', 'attachment; filename=' + textHelpers.FormatFileName(asset[0].name + asset[0].extension));
+        res.setHeader('Content-type', asset[0].mime);
+        res.setHeader('Content-length', asset[0].size);
+
+        let stream = fs.createReadStream(assetFilePath);
+        stream.pipe(res);
+
+
+    } catch (e) {
+        return next(e);
+    }
+})
+
 router.use("/playlists", require('./api_playlists.js'));
 
 module.exports = router;
