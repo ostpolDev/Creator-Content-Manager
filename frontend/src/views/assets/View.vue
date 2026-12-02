@@ -1,6 +1,7 @@
 <script setup>
 import AssetInfoPanel from '@/components/AssetInfoPanel.vue';
 import RouterIconButton from '@/components/RouterIconButton.vue';
+import VideoList from '@/components/VideoList.vue';
 import { toURL } from '@/modules/helpers';
 import api from '@/services/api';
 import { onMounted, ref } from 'vue';
@@ -160,7 +161,7 @@ onMounted(async () => {
                 </TabList>
                 <TabPanels unstyled>
                     <TabPanel :value="0" class="p-2">
-                        
+                        <VideoList :asset="res.asset.id" :channels="res.channels" :has-channel-select="true" />
                     </TabPanel>
                 </TabPanels>
             </Tabs>

@@ -237,7 +237,6 @@ router.get("/list", async (req, res, next) => {
         }
 
         videoQuery.orderBy(sort, order);
-        
 
         videoQuery.then((videos) => {
             return res.status(200).json({success: true, items: videos.map(x => ({
