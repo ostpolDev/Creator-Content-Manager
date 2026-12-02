@@ -1,5 +1,6 @@
 <script setup>
 import AssetInfoPanel from '@/components/AssetInfoPanel.vue';
+import RouterIconButton from '@/components/RouterIconButton.vue';
 import { toURL } from '@/modules/helpers';
 import api from '@/services/api';
 import { onMounted, ref } from 'vue';
@@ -9,6 +10,8 @@ const router = useRouter();
 
 const res = ref(null);
 const isLoading = ref(true);
+
+const liked = ref({ isLiked: false, loading: true });
 
 const breadcrumb = ref([
     { icon: "home", url: "/" },
@@ -45,8 +48,43 @@ const loadAsset = async (id) => {
     }
 }
 
-onMounted(() => {
-    loadAsset(router.currentRoute.value.params.id);
+const checkLiked = async () => {
+    if (!res.value.asset || !res.value.asset.id) return;
+
+    liked.value.loading = true;
+
+    try {
+
+        const response = await api.get(`/api/assets/isLiked/${encodeURIComponent(res.value.asset.id)}`);
+        liked.value.isLiked = response.data.isLiked;
+
+    } catch (e) {
+        window?.$emitter?.emit('toast', { error: e });
+    } finally {
+        liked.value.loading = false;
+    }
+}
+
+const toggleLiked = async () => {
+    if (!res.value.asset || !res.value.asset.id) return;
+
+    liked.value.loading = true;
+    
+    try {
+
+        const response = await api.post("/api/assets/like", { asset: res.value.asset.id });
+        liked.value.isLiked = response.data.isLiked;
+
+    } catch (e) {
+        window?.$emitter?.emit('toast', { error: e });
+    } finally {
+        liked.value.loading = false;
+    }
+}
+
+onMounted(async () => {
+    await loadAsset(router.currentRoute.value.params.id);
+    checkLiked();
 })
 
 </script>
@@ -96,6 +134,25 @@ onMounted(() => {
             
         </section>
         <aside>
+            <div class="flex flex-wrap gap-2 mb-2 justify-between">
+                <Button icon-only v-tooltip="'Edit'" rounded outlined severity="secondary" v-if="res.isAuthor">
+                    <span class="material-symbols-outlined">edit</span>
+                </Button>
+                <Button icon-only v-tooltip="'Download'" rounded outlined severity="secondary">
+                    <span class="material-symbols-outlined">download</span>
+                </Button>
+                <Button icon-only v-tooltip="'Favorite'" rounded :outlined="!liked.isLiked" :severity="liked.isLiked ? 'contrast' : 'secondary'" :disabled="liked.loading" @click="toggleLiked">
+                    <span class="material-symbols-outlined animate-spin" v-if="liked.loading">progress_activity</span>
+                    <span class="material-symbols-outlined" v-else>{{ liked.isLiked ? 'star_shine' : 'star' }}</span>
+                </Button>
+                <RouterIconButton v-if="res.asset.source" target="_BLANK" v-tooltip="'Open source'" :rounded="true" :outlined="true" severity="secondary" icon="link" :route="res.asset.source" />
+                <Button icon-only v-tooltip="'Add to playlist'" rounded outlined severity="secondary">
+                    <span class="material-symbols-outlined">playlist_add</span>
+                </Button>
+                <Button icon-only v-tooltip="'Delete'" rounded outlined severity="danger" v-if="res.isAuthor">
+                    <span class="material-symbols-outlined">delete</span>
+                </Button>
+            </div>
             <AssetInfoPanel :info="res" />
         </aside>
     </section>

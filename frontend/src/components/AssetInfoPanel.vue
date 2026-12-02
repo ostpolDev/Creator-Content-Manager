@@ -50,6 +50,10 @@ const { info, header } = defineProps({
             <strong>Original name</strong>
             <span class="noOverflow" :title="info.asset.original_name">{{ info.asset.original_name }}</span>
         </p>
+        <p v-if="info.asset.source">
+            <strong>Source</strong>
+            <a :href="info.asset.source" class="noOverflow" :title="info.asset.source" target="_BLANK">{{ info.asset.source }}</a>
+        </p>
         <p>
             <strong>Favorites</strong>
             {{ (info.asset.favorites || 0).toLocaleString() }}
@@ -91,7 +95,7 @@ strong {
     white-space: nowrap !important;
     text-overflow: ellipsis;
     overflow: hidden;
-    max-width: 50%;
+    max-width: calc(100% - 2rem);
 }
 
 a {
