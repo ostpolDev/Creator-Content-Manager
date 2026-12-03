@@ -177,7 +177,7 @@ onMounted(async () => {
                 <Button icon-only v-tooltip="'Edit'" rounded outlined severity="secondary" v-if="res.isAuthor">
                     <span class="material-symbols-outlined">edit</span>
                 </Button>
-                <RouterIconButton v-if="res.asset.source" v-tooltip="'Download'" :rounded="true" :outlined="true" severity="secondary" icon="download" :route="`/api/assets/download/${encodeURIComponent(res.asset.id)}`" :is-external="true" />
+                <RouterIconButton v-tooltip="'Download'" :rounded="true" :outlined="true" severity="secondary" icon="download" :route="`/api/assets/download/${encodeURIComponent(res.asset.id)}`" :is-external="true" />
                 <Button icon-only v-tooltip="'Favorite'" rounded :outlined="!liked.isLiked" :severity="liked.isLiked ? 'contrast' : 'secondary'" :disabled="liked.loading" @click="toggleLiked">
                     <span class="material-symbols-outlined animate-spin" v-if="liked.loading">progress_activity</span>
                     <span class="material-symbols-outlined" v-else>{{ liked.isLiked ? 'star_shine' : 'star' }}</span>
