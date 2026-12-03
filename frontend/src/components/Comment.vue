@@ -26,9 +26,6 @@ onMounted(() => {
     if (typeof comment.value.expanded !== "boolean") {
         comment.value.expanded = false;
     }
-    if (typeof comment.value.likeOffset !== "number") {
-        comment.value.likeOffset = 0;
-    }
 })
 
 </script>
