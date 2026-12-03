@@ -26,6 +26,7 @@ window.$emitter.on("toast", (data) => {
 
 <template>
     <Toast />
+    <ConfirmPopup />
     <section v-if="auth.isAuthenticated && !auth.isLoggingOut">
         <nav>
             <Navigation />

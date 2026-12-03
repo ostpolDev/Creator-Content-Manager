@@ -7,6 +7,7 @@ import PrimeVue from 'primevue/config'
 import Aura from '@primeuix/themes/aura'
 import { ToastService } from "primevue"
 import Tooltip from "primevue/tooltip"
+import ConfirmationService from 'primevue/confirmationservice';
 
 import mitt from 'mitt'
 
@@ -29,6 +30,7 @@ app.use(PrimeVue, {
 })
 
 app.use(ToastService)
+app.use(ConfirmationService);
 
 app.directive('tooltip', Tooltip);
 

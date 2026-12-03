@@ -2,9 +2,14 @@
 import { computed, onMounted, ref } from 'vue';
 import DateTimeString from './DateTimeString.vue';
 import api from '@/services/api.js';
+import { useConfirm } from 'primevue/useconfirm';
+
+const confirm = useConfirm();
+const emit = defineEmits(['delete']);
 
 const comment = defineModel("comment");
 const isLoading = ref(false);
+const isLoadingDelete = ref(false);
 
 const likeComment = async () => {
     isLoading.value = true;
@@ -20,6 +25,39 @@ const likeComment = async () => {
     } finally {
         isLoading.value = false;
     }
+}
+
+const deleteComment = (event) => {
+    if (!comment.value.isAuthor) return;
+
+    confirm.require({
+        target: event.currentTarget,
+        message: "Are you sure you want to delete this comment forever?",
+        rejectProps: {
+            label: "Cancel",
+            severity: "secondary",
+            outlined: true
+        },
+        acceptProps: {
+            label: "Delete",
+            severity: "danger"
+        },
+        accept: async () => {
+            isLoadingDelete.value = true;
+
+            try {
+
+                await api.post("/api/comments/delete", { comment: comment.value.id });
+                
+                window?.$emitter?.emit('toast', { msg: "Successfully deleted your comment", severity: "success" })
+                emit("delete");
+            } catch (e) {
+                window?.$emitter?.emit('toast', { error: e });
+            } finally {
+                isLoadingDelete.value = false;
+            }
+        }
+    })
 }
 
 onMounted(() => {
@@ -51,8 +89,9 @@ onMounted(() => {
                         <span v-if="comment.likes > 0"> {{ comment.likes.toLocaleString() }}</span>
                     </Button>
                 </div>
-                <Button variant="text" severity="danger" icon-only v-if="comment.isAuthor">
-                    <span class="material-symbols-outlined">delete</span>
+                <Button variant="text" severity="danger" icon-only v-if="comment.isAuthor" :disabled="isLoadingDelete" @click="deleteComment">
+                    <span class="material-symbols-outlined animate-spin" v-if="isLoadingDelete">progress_activity</span>
+                    <span class="material-symbols-outlined" v-else>delete</span>
                 </Button>
             </div>
         </div>
