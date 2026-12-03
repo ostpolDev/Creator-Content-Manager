@@ -143,6 +143,19 @@ onMounted(async () => {
                 <p>{{ res.asset.legal_information }}</p>
             </Panel>
 
+            <Panel v-if="res.asset.license && res.asset.license != 'None'" header="License information" class="mt-4">
+                <div class="licenseLayout">
+                    <img :src="res.licenseTypes[res.asset.license].icon" :alt="res.asset.license">
+                    <div>
+                        <p class="mb-1"><strong>{{ res.asset.license }}</strong></p>
+                        <p>{{ res.licenseTypes[res.asset.license].msg || "" }}</p>
+                        <p v-if="res.licenseTypes[res.asset.license].url">
+                            <a :href="res.licenseTypes[res.asset.license].url" target="_BLANK" class="underline">Learn more</a>
+                        </p>
+                    </div>
+                </div>
+            </Panel>
+
             <Tabs lazy :value="currentTab" class="mt-4" @update:value="(e) => modifyQueryParameter(router, 'tab', TABS[e])">
                 <TabList>
                     <Tab :value="0" class="flex items-center">
@@ -221,4 +234,10 @@ img.assetImage {
     margin-inline: auto;
 }
 
+.licenseLayout {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 15px;
+    align-items: center;
+}
 </style>
