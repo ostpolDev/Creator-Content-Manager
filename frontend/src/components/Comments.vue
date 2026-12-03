@@ -103,7 +103,7 @@ onMounted(() => {
             </div>
         </div>
 
-        <Comment v-for="comment in comments" :key="comment.id" :comment="comment" class="mb-8" />
+        <Comment v-for="comment, i in comments" :key="comment.id" v-model:comment="comments[i]" class="mb-8" />
 
         <Button :disabled="isLoading || reachedEnd" @click="loadComments(true)">
             <span class="material-symbols-outlined animate-spin" v-if="isLoading">progress_activity</span>

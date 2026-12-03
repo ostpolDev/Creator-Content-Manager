@@ -1,8 +1,31 @@
 <script setup>
+import { onMounted, ref } from 'vue';
 import DateTimeString from './DateTimeString.vue';
+import api from '@/services/api.js';
 
+const comment = defineModel("comment");
+const isLoading = ref(false);
 
-const { comment } = defineProps({ comment: { type: Object, required: true } });
+const likeComment = async () => {
+    isLoading.value = true;
+
+    try {
+
+        const res = await api.post("/api/comments/like", { comment: comment.value.id });
+        comment.value.isLiked = res.data.isLiked;
+
+    } catch (e) {
+        window?.$emitter?.emit('toast', { error: e });
+    } finally {
+        isLoading.value = false;
+    }
+}
+
+onMounted(() => {
+    if (typeof comment.value.expanded !== "boolean") {
+        comment.value.expanded = false;
+    }
+})
 
 </script>
 
@@ -15,6 +38,21 @@ const { comment } = defineProps({ comment: { type: Object, required: true } });
                     {{ comment.author_display_name }} <span class="text-xs text-gray-500">@{{ comment.author_username }}</span>
                 </RouterLink> <DateTimeString class="text-xs text-gray-500" :date="comment.created_at" /></p>
             <p>{{ comment.content }}</p>
+            <div class="mt-1 flex gap-1 justify-between">
+                <div class="flex gap-1">
+                    <Button variant="text" severity="secondary">
+                        <span class="material-symbols-outlined">reply</span>
+                        <span v-if="comment.replies > 0">{{ comment.replies.toLocaleString() }}</span>
+                    </Button>
+                    <Button variant="text" :severity="comment.isLiked ? 'contrast' : 'secondary'" icon-only :disabled="isLoading" @click="likeComment">
+                        <span class="material-symbols-outlined animate-spin" v-if="isLoading">progress_activity</span>
+                        <span class="material-symbols-outlined" v-else>{{ comment.isLiked ? 'star_shine' : 'star' }}</span>
+                    </Button>
+                </div>
+                <Button variant="text" severity="danger" icon-only v-if="comment.isAuthor">
+                    <span class="material-symbols-outlined">delete</span>
+                </Button>
+            </div>
         </div>
     </div>
 </template>
