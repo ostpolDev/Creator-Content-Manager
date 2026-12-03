@@ -137,11 +137,11 @@ onMounted(async () => {
                 </Tag>
             </div>
 
-            <Panel header="Legal information" class="my-4" v-if="res.asset.legal_information">
+            <Panel header="Legal information" class="mt-4" v-if="res.asset.legal_information">
                 <p>{{ res.asset.legal_information }}</p>
             </Panel>
 
-            <Tabs lazy :value="currentTab">
+            <Tabs lazy :value="currentTab" class="mt-4">
                 <TabList>
                     <Tab :value="0" class="flex items-center">
                         <span class="material-symbols-outlined">videocam</span> Videos

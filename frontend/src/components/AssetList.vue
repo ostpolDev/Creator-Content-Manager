@@ -24,6 +24,7 @@ const searchQuery = ref({
     type: ""
 })
 const reachedEnd = ref(false);
+const editingRows = ref([]);
 
 const auth = useAuthStore();
 
@@ -134,11 +135,17 @@ const loadMore = () => {
     performSearch(true);
 }
 
-const onCellEditComplete = async (e) => {
-    if (!e.newData || !e.newData.id) return;
+const onRowEditSave = async (e) => {
+    if (!e.newData || !e.newData.id) {
+        console.error("No id!");
+        return
+    };
 
     const index = assets.value.findIndex(x => x.id == e.newData.id);
-    if (index == -1) return;
+    if (index == -1) {
+        console.error(`Row not found: ${index} ${e.newData.id}`);
+        return;
+    };
 
     isLoading.value = true;
 
@@ -148,7 +155,7 @@ const onCellEditComplete = async (e) => {
             asset: e.newData.id,
             name: e.newData.name
         });
-
+        
         if (!res.data.success) return;
 
         assets.value[index].name = res.data.name;
@@ -217,7 +224,7 @@ const toggleLike = async (id) => {
         </Button>
     </div>
     <DataTable :value="assets" class="my-2" :loading="isLoading" lazy
-        table-style="min-width: 50rem" data-key="id" edit-mode="cell" @cell-edit-complete="onCellEditComplete"
+        table-style="min-width: 50rem" data-key="id" edit-mode="row" @row-edit-save="onRowEditSave" v-model:editingRows="editingRows"
         @sort="onSort" :sort-order="searchQuery.sortOrder" :sort-field="searchQuery.sortField">
         <Column header="Action">
             <template #body="column">
@@ -263,6 +270,7 @@ const toggleLike = async (id) => {
                 <span class="noOverflow" :title="column.data.tags || 'No tags'">{{ column.data.tags || "--" }}</span>
             </template>
         </Column>
+        <Column :rowEditor="true" bodyStyle="text-align:center"></Column>
 
         <template #footer v-if="hasLoadMore">
             <Button severity="secondary" :disabled="isLoading" @click="loadMore" v-if="!reachedEnd">
