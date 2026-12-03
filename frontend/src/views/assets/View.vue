@@ -162,10 +162,10 @@ onMounted(async () => {
             <Tabs lazy :value="currentTab" class="mt-4" @update:value="(e) => modifyQueryParameter(router, 'tab', TABS[e])">
                 <TabList>
                     <Tab :value="0" class="flex items-center">
-                        <span class="material-symbols-outlined">videocam</span> Videos
+                        <span class="material-symbols-outlined">videocam</span> Videos <span v-if="res.numbers.videoCount != '0'">({{ parseInt(res.numbers.videoCount).toLocaleString() }})</span>
                     </Tab>
                     <Tab :value="1" class="flex items-center">
-                        <span class="material-symbols-outlined">comment</span> Comments
+                        <span class="material-symbols-outlined">comment</span> Comments <span v-if="res.numbers.commentCount != '0'">({{ parseInt(res.numbers.commentCount).toLocaleString() }})</span>
                     </Tab>
                     <Tab :value="2" class="flex items-center">
                         <span class="material-symbols-outlined">link</span> References
@@ -174,7 +174,7 @@ onMounted(async () => {
                         <span class="material-symbols-outlined">playlist_add</span> Playlists
                     </Tab>
                     <Tab :value="4" class="flex items-center">
-                        <span class="material-symbols-outlined">note_stack</span> Notes
+                        <span class="material-symbols-outlined">note_stack</span> Notes <span v-if="res.numbers.noteCount != '0'">({{ parseInt(res.numbers.noteCount).toLocaleString() }})</span>
                     </Tab>
                 </TabList>
                 <TabPanels unstyled>
