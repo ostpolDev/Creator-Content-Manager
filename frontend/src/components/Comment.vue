@@ -37,7 +37,7 @@ onMounted(() => {
                 <RouterLink :to="`/users/view/${encodeURIComponent(comment.author_username)}`">
                     {{ comment.author_display_name }} <span class="text-xs text-gray-500">@{{ comment.author_username }}</span>
                 </RouterLink> <DateTimeString class="text-xs text-gray-500" :date="comment.created_at" /></p>
-            <p>{{ comment.content }}</p>
+            <p class="content">{{ comment.content }}</p>
             <div class="mt-1 flex gap-1 justify-between">
                 <div class="flex gap-1">
                     <Button variant="text" severity="secondary">
@@ -62,5 +62,10 @@ onMounted(() => {
     display: grid;
     grid-template-columns: auto 1fr;
     gap: 10px;
+}
+
+.content {
+    max-width: 100%;
+    overflow-wrap: anywhere;
 }
 </style>
