@@ -1,8 +1,10 @@
 <script setup>
 import AssetInfoPanel from '@/components/AssetInfoPanel.vue';
+import Comments from '@/components/Comments.vue';
 import RouterIconButton from '@/components/RouterIconButton.vue';
 import VideoList from '@/components/VideoList.vue';
 import { toURL } from '@/modules/helpers';
+import modifyQueryParameter from '@/modules/routerHelpers';
 import api from '@/services/api';
 import { onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
@@ -141,7 +143,7 @@ onMounted(async () => {
                 <p>{{ res.asset.legal_information }}</p>
             </Panel>
 
-            <Tabs lazy :value="currentTab" class="mt-4">
+            <Tabs lazy :value="currentTab" class="mt-4" @update:value="(e) => modifyQueryParameter(router, 'tab', TABS[e])">
                 <TabList>
                     <Tab :value="0" class="flex items-center">
                         <span class="material-symbols-outlined">videocam</span> Videos
@@ -162,6 +164,9 @@ onMounted(async () => {
                 <TabPanels unstyled>
                     <TabPanel :value="0" class="p-2">
                         <VideoList :asset="res.asset.id" :channels="res.channels" :has-channel-select="true" />
+                    </TabPanel>
+                    <TabPanel :value="1" class="p-2">
+                        <Comments :target="`A:${res.asset.id}`" />
                     </TabPanel>
                 </TabPanels>
             </Tabs>

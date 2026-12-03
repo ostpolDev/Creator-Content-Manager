@@ -61,6 +61,7 @@ router.get("/list", async (req, res, next) => {
     let parent = req.query.parent;
     let limit = req.query.limit;
     let skip = req.query.skip;
+    let id = req.query.id;
 
     if (!limit || isNaN(limit) || limit < 0) {
         limit = 50;
@@ -100,6 +101,10 @@ router.get("/list", async (req, res, next) => {
             commentsQuery.where({"comments.parent": parent});
         } else {
             commentsQuery.whereNull("comments.parent");
+        }
+
+        if (id) {
+            commentsQuery.where({ "comments.id": id });
         }
 
         commentsQuery.then(comments => {
