@@ -19,5 +19,5 @@ const title = diff >= 1 ? lux.toRelative() : formatted;
 </script>
 
 <template>
-    <p :title="title">{{ content }}</p>
+    <span :title="title">{{ content }}</span>
 </template>

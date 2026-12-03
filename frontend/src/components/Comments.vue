@@ -1,6 +1,7 @@
 <script setup>
 import api from '@/services/api';
 import { computed, onMounted, ref } from 'vue';
+import Comment from './Comment.vue';
 
 
 const { target } = defineProps({
@@ -102,7 +103,7 @@ onMounted(() => {
             </div>
         </div>
 
-        <p v-for="comment in comments" :key="comment.id">{{ comment.content }}</p>
+        <Comment v-for="comment in comments" :key="comment.id" :comment="comment" class="mb-8" />
 
         <Button :disabled="isLoading || reachedEnd" @click="loadComments(true)">
             <span class="material-symbols-outlined animate-spin" v-if="isLoading">progress_activity</span>
