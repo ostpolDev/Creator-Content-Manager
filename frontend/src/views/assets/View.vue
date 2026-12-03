@@ -132,11 +132,14 @@ onMounted(async () => {
 
             <pre class="my-4" v-if="res.asset.rendered_description" v-html="res.asset.rendered_description" />
 
-            <div class="flex items-center gap-1" v-if="res.asset.tags">
+            <div class="flex items-center gap-1" v-if="res.asset.tags || res.asset.videos || res.asset.streams || res.asset.nsfw">
                 <span class="material-symbols-outlined">tag</span>
-                <Tag severity="secondary" v-for="tag in res.asset.tags.split(',').map(x => x.trim())">
+                <Tag v-if="res.asset.tags" severity="secondary" v-for="tag in res.asset.tags.split(',').map(x => x.trim())">
                     <RouterLink :to="`/assets?q=${encodeURIComponent(tag)}#asset-search`">{{ tag }}</RouterLink>
                 </Tag>
+                <Tag severity="secondary" v-if="res.asset.videos">Allowed on YouTube</Tag>
+                <Tag severity="secondary" v-if="res.asset.streams">Allowed on Twitch</Tag>
+                <Tag severity="danger" v-if="res.asset.nsfw">NSFW</Tag>
             </div>
 
             <Panel header="Legal information" class="mt-4" v-if="res.asset.legal_information">
