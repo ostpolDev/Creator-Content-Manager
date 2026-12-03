@@ -137,12 +137,12 @@ router.post("/like", async (req, res, next) => {
 
         if (existingLike[0]) {
             await knex("comment_likes").where({comment: commentId, user: req.user.id}).delete();
-            await knex("comments").where({id: commentId}).decrement("likes", 1);
-            return res.status(200).json({success: true, isLiked: false});
+            const c = await knex("comments").where({id: commentId}).decrement("likes", 1).returning("likes");
+            return res.status(200).json({success: true, isLiked: false, likes: c[0].likes});
         } else {
             await knex("comment_likes").insert({comment: commentId, user: req.user.id});
-            await knex("comments").where({id: commentId}).increment("likes", 1);
-            return res.status(200).json({success: true, isLiked: true});
+            const c = await knex("comments").where({id: commentId}).increment("likes", 1).returning("likes");
+            return res.status(200).json({success: true, isLiked: true, likes: c[0].likes});
         }
 
     } catch (e) {

@@ -1,5 +1,5 @@
 <script setup>
-import { onMounted, ref } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 import DateTimeString from './DateTimeString.vue';
 import api from '@/services/api.js';
 
@@ -13,6 +13,7 @@ const likeComment = async () => {
 
         const res = await api.post("/api/comments/like", { comment: comment.value.id });
         comment.value.isLiked = res.data.isLiked;
+        comment.value.likes = res.data.likes;
 
     } catch (e) {
         window?.$emitter?.emit('toast', { error: e });
@@ -24,6 +25,9 @@ const likeComment = async () => {
 onMounted(() => {
     if (typeof comment.value.expanded !== "boolean") {
         comment.value.expanded = false;
+    }
+    if (typeof comment.value.likeOffset !== "number") {
+        comment.value.likeOffset = 0;
     }
 })
 
@@ -47,6 +51,7 @@ onMounted(() => {
                     <Button variant="text" :severity="comment.isLiked ? 'contrast' : 'secondary'" icon-only :disabled="isLoading" @click="likeComment">
                         <span class="material-symbols-outlined animate-spin" v-if="isLoading">progress_activity</span>
                         <span class="material-symbols-outlined" v-else>{{ comment.isLiked ? 'star_shine' : 'star' }}</span>
+                        <span v-if="comment.likes > 0"> {{ comment.likes.toLocaleString() }}</span>
                     </Button>
                 </div>
                 <Button variant="text" severity="danger" icon-only v-if="comment.isAuthor">
