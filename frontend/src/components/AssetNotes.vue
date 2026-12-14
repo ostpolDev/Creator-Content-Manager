@@ -3,11 +3,13 @@ import { computed, onMounted, ref } from 'vue';
 import RouterIconButton from './RouterIconButton.vue';
 import api from '@/services/api.js';
 import DateTimeString from './DateTimeString.vue';
+import { useConfirm } from 'primevue/useconfirm';
 
 const { asset } = defineProps({
     asset: { required: true }
 });
 
+const confirm = useConfirm();
 const emit = defineEmits(['created']);
 
 const showCreateModal = ref(false);
@@ -107,26 +109,40 @@ const showNote = async (id) => {
     }
 }
 
-const deleteNote = async () => {
+const deleteNote = (event) => {
     if (!previewNoteData.value || !previewNoteData.value.id) return;
 
-    isLoadingDelete.value = true;
+    confirm.require({
+        target: event.currentTarget,
+        message: "Are you sure you want to delete this note forever?",
+        rejectProps: {
+            label: "Cancel",
+            severity: "secondary",
+            outlined: true
+        },
+        acceptProps: {
+            label: "Delete",
+            severity: "danger"
+        },
+        accept: async () => {
+            isLoadingDelete.value = true;
+            try {
 
-    try {
+                await api.post("/api/notes/delete", {
+                    note: previewNoteData.value.id
+                })
 
-        await api.post("/api/notes/delete", {
-            note: previewNoteData.value.id
-        })
+                showNoteModal.value = false;
 
-        showNoteModal.value = false;
+                refresh();
 
-        refresh();
-
-    } catch (e) {
-       window?.$emitter?.emit('toast', { error: e });
-    } finally {
-        isLoadingDelete.value = false;
-    }
+            } catch (e) {
+                window?.$emitter?.emit('toast', { error: e });
+            } finally {
+                isLoadingDelete.value = false;
+            }
+        }
+    })
 }
 
 </script>
