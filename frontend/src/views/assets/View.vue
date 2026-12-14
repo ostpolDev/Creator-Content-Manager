@@ -1,5 +1,6 @@
 <script setup>
 import AssetInfoPanel from '@/components/AssetInfoPanel.vue';
+import AssetNotes from '@/components/AssetNotes.vue';
 import Comments from '@/components/Comments.vue';
 import RouterIconButton from '@/components/RouterIconButton.vue';
 import VideoList from '@/components/VideoList.vue';
@@ -183,6 +184,9 @@ onMounted(async () => {
                     </TabPanel>
                     <TabPanel :value="1" class="p-2">
                         <Comments :target="`A:${res.asset.id}`" />
+                    </TabPanel>
+                    <TabPanel :value="4" class="p-2">
+                        <AssetNotes :asset="res.asset.id" />
                     </TabPanel>
                 </TabPanels>
             </Tabs>
