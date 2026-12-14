@@ -1,7 +1,8 @@
-<script setup lang="ts">
-import { computed, ref } from 'vue';
+<script setup>
+import { computed, onMounted, ref } from 'vue';
 import RouterIconButton from './RouterIconButton.vue';
 import api from '@/services/api.js';
+import DateTimeString from './DateTimeString.vue';
 
 const { asset } = defineProps({
     asset: { required: true }
@@ -10,11 +11,19 @@ const { asset } = defineProps({
 const emit = defineEmits(['created']);
 
 const showCreateModal = ref(false);
-const isLoading = ref(false);
+const showNoteModal = ref(false);
+const isLoading = ref(true);
 const isLoadingCreate = ref(false);
+const isLoadingDelete = ref(false);
 
 const noteTitle = ref("");
 const noteContent = ref("");
+const previewNoteData = ref(null);
+
+const notes = ref([]);
+const reachedEnd = ref(false);
+
+const searchQuery = ref({ limit: 25, skip: 0, asset });
 
 const isSubmitDisabled = computed(() => isLoadingCreate.value || !noteContent.value || !noteContent.value.trim() || noteContent.value.length > 2048);
 
@@ -33,11 +42,90 @@ const createNote = async () => {
 
         showCreateModal.value = false;
         emit('created', res.data.note);
+        refresh();
 
     } catch (e) {
         window?.$emitter?.emit('toast', { error: e });
     } finally {
         isLoadingCreate.value = false;
+    }
+}
+
+const performSearch = async (append) => {
+    isLoading.value = true;
+
+    try {
+
+        const params = new URLSearchParams(Object.fromEntries(
+            Object.entries(searchQuery.value).map(([key, value]) => [key, String(value)])
+        ));
+
+        const res = await api.get(`/api/notes/list?${params.toString()}`);
+
+        if (append) {
+            notes.value.push(...res.data.notes);
+        } else {
+            notes.value = res.data.notes;
+        }
+
+        reachedEnd.value = res.data.reachedEnd;
+
+    } catch (e) {
+        window?.$emitter?.emit('toast', { error: e });
+    } finally {
+        isLoading.value = false;
+    }
+}
+
+const refresh = () => {
+    searchQuery.value.skip = 0;
+    performSearch(false);
+}
+
+onMounted(() => {
+    performSearch(false);
+})
+
+const loadMore = () => {
+    performSearch(true);
+}
+
+const showNote = async (id) => {
+    isLoading.value = true;
+
+    try {
+
+        const res = await api.get(`/api/notes/get/${encodeURIComponent(id)}`);
+
+        previewNoteData.value = res.data.note;
+        showNoteModal.value = true;
+
+    } catch (e) {
+        window?.$emitter?.emit('toast', { error: e });
+    } finally {
+        isLoading.value = false;
+    }
+}
+
+const deleteNote = async () => {
+    if (!previewNoteData.value || !previewNoteData.value.id) return;
+
+    isLoadingDelete.value = true;
+
+    try {
+
+        await api.post("/api/notes/delete", {
+            note: previewNoteData.value.id
+        })
+
+        showNoteModal.value = false;
+
+        refresh();
+
+    } catch (e) {
+       window?.$emitter?.emit('toast', { error: e });
+    } finally {
+        isLoadingDelete.value = false;
     }
 }
 
@@ -75,6 +163,21 @@ const createNote = async () => {
         </div>
     </Dialog>
 
+    <Dialog v-model:visible="showNoteModal" modal :header="previewNoteData?.title || 'Note'"  :style="{maxWidth: '50rem', width: '100%'}">
+        <p>{{ previewNoteData?.content || '' }}</p>
+        <div class="flex gap-2 mt-4">
+            <Button class="mt-4" severity="secondary" @click="showNoteModal = false">
+                <span class="material-symbols-outlined">close</span>
+                Close
+            </Button>
+            <Button class="mt-4" severity="danger" @click="deleteNote" outlined :disabled="isLoadingDelete">
+                <span class="material-symbols-outlined animate-spin" v-if="isLoadingDelete">progress_activity</span>
+                <span class="material-symbols-outlined" v-else>delete</span>
+                Delete
+            </Button>
+        </div>
+    </Dialog>
+
     <Message severity="secondary" class="my-2">
         <p>You can create private notes for every assets that can only be viewed by yourself if you intend to add more information to this asset that you would like to keep to yourself.</p>
     </Message>
@@ -85,4 +188,27 @@ const createNote = async () => {
         </Button>
         <RouterIconButton severity="secondary" icon="note_stack" label="View all my notes" route="/notes" />
     </div>
+
+    <DataTable :value="notes" :loading="isLoading" lazy table-style="min-width: 50rem" data-key="id" class="my-2">
+        <Column header="Title">
+            <template #body="column">
+                <a @click="showNote(column.data.id)" class="cursor-pointer">{{ column.data.title || column.data.preview }}</a>
+            </template>
+        </Column>
+        <Column header="Created at">
+            <template #body="column">
+                <DateTimeString :date="column.data.created_at" />
+            </template>
+        </Column>
+
+        <template #footer>
+            <Button severity="secondary" :disabled="isLoading" @click="loadMore" v-if="!reachedEnd">
+                <span class="material-symbols-outlined animate-spin" v-if="isLoading">progress_activity</span>
+                <span class="material-symbols-outlined" v-else>cached</span>
+                {{ isLoading ? 'Loading...' : 'Load more' }}
+            </Button>
+            <span v-else class="text-gray-400 text-xs">End reached</span>
+        </template>
+    </DataTable>
+
 </template>
