@@ -10,6 +10,7 @@ async function Run() {
     try {
 
         await Recount();
+        await RecountComments();
         await RemoveStaleCachedNumbers();
 
     } catch (e) {
@@ -34,7 +35,7 @@ async function Recount() {
 
         for (let i = 0; i < users.length; i++) {
             proms.push(new Promise(async (res, rej) => {
-                console.log(`Updating stats for ${users[i].id}`);
+                console.log(`- Updating stats for ${users[i].id}`);
 
                 try {
 
@@ -52,6 +53,35 @@ async function Recount() {
         }
 
         await Promise.all(proms);
+
+    } catch (e) {
+        console.error(e);
+    }
+}
+
+async function RecountComments() {
+    console.log("Recounting comments");
+
+    try {
+
+        const proms = [];
+
+        const comments = await knex("comments").select("id");
+        for (let i = 0; i < comments.length; i++) {
+            proms.push(new Promise(async (res, rej) => {
+                console.log(`- Updating stats for ${comments[i].id}`);
+                try {
+
+                    const replyCount = await knex("comments").where({parent: comments[i].id}).count("id as CNT");
+                    await knex("comments").where({id: comments[i].id}).limit(1).update("replies", replyCount[0].CNT);
+
+                    return res();
+
+                } catch (e) {
+                    return rej(e);
+                }
+            }))
+        }
 
     } catch (e) {
         console.error(e);
