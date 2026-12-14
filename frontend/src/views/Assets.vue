@@ -1,6 +1,6 @@
 <script setup>
-import AssetForm from '@/components/AssetForm.vue';
-import AssetList from '@/components/AssetList.vue';
+import AssetForm from '@/components/assets/AssetForm.vue';
+import AssetList from '@/components/assets/AssetList.vue';
 import RouterIconButton from '@/components/RouterIconButton.vue';
 import { bytesToSize } from '@/modules/helpers';
 import api from '@/services/api';

@@ -1,5 +1,5 @@
 <script setup>
-import AssetList from '@/components/AssetList.vue';
+import AssetList from '@/components/assets/AssetList.vue';
 import RouterIconButton from '@/components/RouterIconButton.vue';
 import Video from '@/components/Video.vue';
 import api from '@/services/api';

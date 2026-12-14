@@ -1,6 +1,6 @@
 <script setup>
 import { bytesToSize } from '@/modules/helpers.js';
-import DateTimeString from './DateTimeString.vue';
+import DateTimeString from '../DateTimeString.vue';
 
 
 const { info, header } = defineProps({

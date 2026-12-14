@@ -1,6 +1,6 @@
 <script setup>
-import AssetInfoPanel from '@/components/AssetInfoPanel.vue';
-import AssetNotes from '@/components/AssetNotes.vue';
+import AssetInfoPanel from '@/components/assets/AssetInfoPanel.vue';
+import AssetNotes from '@/components/assets/AssetNotes.vue';
 import Comments from '@/components/Comments.vue';
 import RouterIconButton from '@/components/RouterIconButton.vue';
 import VideoList from '@/components/VideoList.vue';
