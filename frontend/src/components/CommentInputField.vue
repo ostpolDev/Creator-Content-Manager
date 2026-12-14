@@ -31,9 +31,6 @@ const submitComment = async () => {
             parent
         });
 
-        console.log(res);
-        
-
         await addCommentOnTop(res.data.comment);
 
         comment.value = "";
@@ -49,7 +46,8 @@ const addCommentOnTop = async (id) => {
     const query = new URLSearchParams({
         id,
         limit: 1,
-        identifier: target
+        identifier: target,
+        parent: parent || ''
     });
 
     const res = await api.get(`/api/comments/list?${query.toString()}`);
@@ -66,7 +64,7 @@ const addCommentOnTop = async (id) => {
 <template>
 
     <div class="flex flex-col gap-1.5 mx-auto w-full mb-8">
-        <Label for="comment-input">Comment</Label>
+        <Label for="comment-input">{{ parent ? 'Reply' : 'Comment' }}</Label>
         <Textarea id="comment-input" v-model="comment" placeholder="Write a public comment..." />
         <div class="flex justify-between items-start">
             <Button :disabled="!canSubmitComment" @click="submitComment()">

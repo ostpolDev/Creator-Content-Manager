@@ -3,13 +3,16 @@ import { computed, onMounted, ref } from 'vue';
 import DateTimeString from './DateTimeString.vue';
 import api from '@/services/api.js';
 import { useConfirm } from 'primevue/useconfirm';
+import Comments from './Comments.vue';
 
 const confirm = useConfirm();
 const emit = defineEmits(['delete']);
+const { target } = defineProps(['target']);
 
 const comment = defineModel("comment");
 const isLoading = ref(false);
 const isLoadingDelete = ref(false);
+const isShowingReplies = ref(false);
 
 const likeComment = async () => {
     isLoading.value = true;
@@ -79,7 +82,7 @@ onMounted(() => {
             <p class="content">{{ comment.content }}</p>
             <div class="mt-1 flex gap-1 justify-between">
                 <div class="flex gap-1">
-                    <Button variant="text" severity="secondary">
+                    <Button variant="text" severity="secondary" @click="isShowingReplies = !isShowingReplies">
                         <span class="material-symbols-outlined">reply</span>
                         <span v-if="comment.replies > 0">{{ comment.replies.toLocaleString() }}</span>
                     </Button>
@@ -94,6 +97,7 @@ onMounted(() => {
                     <span class="material-symbols-outlined" v-else>delete</span>
                 </Button>
             </div>
+            <Comments v-if="isShowingReplies" :parent="comment.id" :target="target" />
         </div>
     </div>
 </template>
