@@ -164,7 +164,7 @@ const deleteNote = async () => {
     </Dialog>
 
     <Dialog v-model:visible="showNoteModal" modal :header="previewNoteData?.title || 'Note'"  :style="{maxWidth: '50rem', width: '100%'}">
-        <p>{{ previewNoteData?.content || '' }}</p>
+        <pre>{{ previewNoteData?.content || '' }}</pre>
         <div class="flex gap-2 mt-4">
             <Button class="mt-4" severity="secondary" @click="showNoteModal = false">
                 <span class="material-symbols-outlined">close</span>
@@ -212,3 +212,11 @@ const deleteNote = async () => {
     </DataTable>
 
 </template>
+
+<style scoped>
+
+pre {
+    white-space: wrap;
+}
+
+</style>
