@@ -217,6 +217,10 @@ const deleteNote = (event) => {
             </template>
         </Column>
 
+        <template #empty>
+            <p>No notes found for this asset</p>
+        </template>
+
         <template #footer>
             <Button severity="secondary" :disabled="isLoading" @click="loadMore" v-if="!reachedEnd">
                 <span class="material-symbols-outlined animate-spin" v-if="isLoading">progress_activity</span>
