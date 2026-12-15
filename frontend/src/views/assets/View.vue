@@ -8,20 +8,23 @@ import VideoList from '@/components/VideoList.vue';
 import { toURL } from '@/modules/helpers';
 import modifyQueryParameter from '@/modules/routerHelpers';
 import api from '@/services/api';
-import { onMounted, ref } from 'vue';
-import { useRouter } from 'vue-router';
+import { onMounted, ref, watch } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
 
 const router = useRouter();
+const route = useRoute();
 
 const res = ref(null);
 const isLoading = ref(true);
 
 const liked = ref({ isLiked: false, loading: true });
 
-const breadcrumb = ref([
+const baseBreadcrumb = [
     { icon: "home", url: "/" },
     { icon: "description", url: "/assets", label: "Assets" },
-])
+];
+
+const breadcrumb = ref([...baseBreadcrumb])
 const home = ref(null);
 const getURL = ref("");
 
@@ -32,6 +35,7 @@ const currentTab = ref(currentTabQuery ? Math.max(0, TABS.indexOf(currentTabQuer
 
 const loadAsset = async (id) => {
     isLoading.value = true;
+    breadcrumb.value = [...baseBreadcrumb];
 
     try {
 
@@ -92,10 +96,14 @@ const toggleLiked = async () => {
     }
 }
 
-onMounted(async () => {
+const loadData = async () => {
     await loadAsset(router.currentRoute.value.params.id);
     checkLiked();
-})
+}
+
+watch(() => route.params.id, () => {
+    loadData();
+}, { immediate: true });
 
 </script>
 

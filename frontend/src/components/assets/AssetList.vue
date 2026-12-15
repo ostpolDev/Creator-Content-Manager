@@ -225,7 +225,7 @@ const toggleLike = async (id) => {
             <span class="material-symbols-outlined">{{ field.icon }}</span>
         </Button>
     </div>
-    <DataTable :value="assets" class="my-2" :loading="isLoading" lazy
+    <DataTable :value="assets" class="my-4" :loading="isLoading" lazy
         table-style="min-width: 50rem" data-key="id" edit-mode="row" @row-edit-save="onRowEditSave" v-model:editingRows="editingRows"
         @sort="onSort" :sort-order="searchQuery.sortOrder" :sort-field="searchQuery.sortField">
         <Column header="Action">
