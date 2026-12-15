@@ -88,6 +88,9 @@ watch(search, () => {
 onMounted(() => {
     window.$emitter.on("asset_playlist_dialogue", async (asset_id) => {
         searchQuery.value.asset = asset_id;
+        searchQuery.value.skip = 0;
+        searchQuery.value.q = "";
+        search.value = "";
         await showModal(asset_id);
         await performSearch();
     })
@@ -144,5 +147,10 @@ onMounted(() => {
                 <span v-else class="text-gray-400 text-xs">End reached</span>
             </template>
         </DataTable>
+
+        <Button severity="secondary" @click="isShown = false" class="mt-4">
+            <span class="material-symbols-outlined">close</span>
+            Close
+        </Button>
     </Dialog>
 </template>
