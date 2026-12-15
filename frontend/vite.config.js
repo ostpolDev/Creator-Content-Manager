@@ -42,6 +42,28 @@ export default defineConfig({
                             priority: 25
                         },
                         {
+                            name: 'primevue-datatable',
+                            test: /node_modules[\\/]primevue[\\/](datatable|column|columngroup|row|paginator|virtualscroller)/,
+                            priority: 25,
+                            minShareCount: 2,
+                        },
+                        {
+                            name: 'primevue-addons',
+                            test: /node_modules[\\/](primevue[\\/](chart|editor)|chart\.js|quill)/,
+                            priority: 25,
+                        },
+                        {
+                            name: 'primevue-common-ui',
+                            test: /node_modules[\\/]primevue[\\/](button|inputtext|select|dropdown|dialog|toast|menu|menubar|tooltip)/,
+                            priority: 20,
+                            minShareCount: 2,
+                        },
+                        {
+                            name: 'primevue-runtime',
+                            test: /node_modules[\\/](?:@primevue[\\/]core|primevue[\\/]config|@primeuix[\\/]utils)/,
+                            priority: 20,
+                        },
+                        {
                             name: 'primevue-core',
                             test: /node_modules[\\/]primevue/,
                             priority: 20
