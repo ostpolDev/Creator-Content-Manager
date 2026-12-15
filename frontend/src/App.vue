@@ -15,6 +15,12 @@ const AssetPlaylistDialog = defineAsyncComponent({
     timeout: 1000
 })
 
+const AssetPreviewDialog = defineAsyncComponent({
+    loader: () => import("@/components/assets/AssetPreviewDialog.vue"),
+    delay: 200,
+    timeout: 1000
+})
+
 window.$emitter.on("toast", (data) => {
     if (data.error) {
         toast.add({ severity: "error", detail: data.error.message || data.message || data.msg || "Something went wrong...", life: data.life || 3000 });
@@ -36,6 +42,7 @@ window.$emitter.on("toast", (data) => {
     <ConfirmPopup />
     <section v-if="auth.isAuthenticated && !auth.isLoggingOut">
         <AssetPlaylistDialog />
+        <AssetPreviewDialog />
         <nav>
             <Navigation />
         </nav>

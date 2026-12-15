@@ -1,4 +1,5 @@
 <script setup>
+import { openPreviewModal } from '@/modules/helpers';
 import modifyQueryParameter from '@/modules/routerHelpers';
 import api from '@/services/api';
 import { useAuthStore } from '@/stores/auth';
@@ -201,6 +202,10 @@ const toggleLike = async (id) => {
     }
 }
 
+const preview = (id, type) => {
+    openPreviewModal(id, type);
+}
+
 </script>
 
 <template>
@@ -231,7 +236,7 @@ const toggleLike = async (id) => {
         <Column header="Action">
             <template #body="column">
                 <div class="flex gap-2">
-                    <Button size="small" severity="secondary" icon-only outlined>
+                    <Button size="small" severity="secondary" icon-only outlined @click="preview(column.data.id, column.data.type)">
                         <span class="material-symbols-outlined">play_arrow</span>
                     </Button>
                     <Button size="small" severity="secondary" icon-only outlined>

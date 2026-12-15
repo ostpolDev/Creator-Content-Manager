@@ -29,3 +29,11 @@ export function closePlaylistModal() {
     window?.$emitter?.emit('asset_playlist_dialogue_close');
 }
 
+export function openPreviewModal(asset_id, asset_type) {
+    window?.$emitter?.emit('asset_preview_dialogue', { id: asset_id, type: asset_type });
+}
+
+export function closePreviewModal() {
+    window?.$emitter?.emit('close_asset_preview_dialogue');
+}
+
