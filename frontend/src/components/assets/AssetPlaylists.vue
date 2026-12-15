@@ -92,9 +92,16 @@ watch(search, () => {
         </Column>
         <Column header="Action">
             <template #body="column">
-                <Button size="small" severity="secondary" icon-only outlined>
-                    <span class="material-symbols-outlined">remove</span>
-                </Button>
+                <div class="flex gap-2">
+                    <Button size="small" severity="secondary" icon-only outlined v-tooltip="'Remove from playlist'">
+                        <span class="material-symbols-outlined">remove</span>
+                    </Button>
+                    <Button size="small" severity="secondary" icon-only outlined as-child v-slot="slotProps">
+                        <RouterLink :to="`/assets/playlists/view/${encodeURIComponent(column.data.id)}`" :class="slotProps.class">
+                            <span class="material-symbols-outlined">link</span>
+                        </RouterLink>
+                    </Button>
+                </div>
             </template>
         </Column>
 
