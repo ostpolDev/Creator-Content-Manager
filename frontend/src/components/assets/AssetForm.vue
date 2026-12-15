@@ -77,6 +77,47 @@ const loadFileTypes = async () => {
 const onFileSelect = (e) => {
     files.value = e.files;
     fileNames.value = files.value.map(x => x.name).join(", ");
+
+    if (!files.value || files.value.length <= 0) return;
+
+    let audioFile = null;
+    for (let i = 0; i < files.value.length; i++) {
+        if (files.value[i].type.startsWith("audio")) {
+            audioFile = files.value[i];
+        }
+    }
+
+    if (!audioFile) {
+        let type = files.value[0].type;
+        
+        if (type.startsWith("image")) {
+            assetInfo.value.type = assetTypes.value.find(x => x.value == "image")
+        } else if (type.startsWith("video")) {
+            assetInfo.value.type = assetTypes.value.find(x => x.value == "video")
+        } else {
+            assetInfo.value.type = assetTypes.value.find(x => x.value == "text")
+        }
+        return;
+    }
+
+    let audio = document.createElement("audio");
+    const reader = new FileReader();
+
+    reader.addEventListener("load", () => {
+        audio.oncanplay = () => {
+            if (audio.duration > 60) {
+                assetInfo.value.type = assetTypes.value.find(x => x.value == "music")
+            } else {
+                assetInfo.value.type = assetTypes.value.find(x => x.value == "soundEffect")
+            }
+            audio.remove();
+        }
+        audio.onerror = () => {
+            assetInfo.value.type = assetTypes.value.find(x => x.value == "music")
+        }
+        audio.src = reader.result;
+    }, false);
+    reader.readAsDataURL(audioFile);
 }
 
 const uploadFiles = async () => {
