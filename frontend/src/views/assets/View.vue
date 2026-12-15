@@ -1,6 +1,7 @@
 <script setup>
 import AssetInfoPanel from '@/components/assets/AssetInfoPanel.vue';
 import AssetNotes from '@/components/assets/AssetNotes.vue';
+import AssetPlaylists from '@/components/assets/AssetPlaylists.vue';
 import AssetReferences from '@/components/assets/AssetReferences.vue';
 import Comments from '@/components/Comments.vue';
 import RouterIconButton from '@/components/RouterIconButton.vue';
@@ -196,6 +197,9 @@ watch(() => route.params.id, () => {
                     </TabPanel>
                     <TabPanel :value="2" class="p-2">
                         <AssetReferences :asset="res.asset.id" />
+                    </TabPanel>
+                    <TabPanel :value="3" class="p-2">
+                        <AssetPlaylists :asset="res.asset.id" />
                     </TabPanel>
                     <TabPanel :value="4" class="p-2">
                         <AssetNotes :asset="res.asset.id" />

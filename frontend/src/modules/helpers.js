@@ -14,3 +14,9 @@ export function toURL(path) {
     }
     return `${import.meta.env.VITE_API_URL}${path}`;
 }
+
+export function toParams(obj) {
+    return new URLSearchParams(Object.fromEntries(
+        Object.entries(obj).map(([key, value]) => [key, String(value)])
+    ));
+}

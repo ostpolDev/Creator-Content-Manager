@@ -1,0 +1,110 @@
+<script setup>
+import { toParams } from '@/modules/helpers';
+import api from '@/services/api';
+import { onMounted, ref, watch } from 'vue';
+
+const { asset } = defineProps({ asset: { required: true } });
+
+const playlists = ref([]);
+const isLoading = ref(true);
+const reachedEnd = ref(false);
+const search = ref("");
+
+const searchParams = ref({ q: "", limit: 25, skip: 0, asset, exclusive: true });
+
+const performSearch = async (append) => {
+
+    isLoading.value = true;
+    reachedEnd.value = false;
+
+    try {
+
+        const params = toParams(searchParams.value);
+        const res = await api.get(`/api/assets/playlists/list?${params.toString()}`);
+
+        if (append) {
+            playlists.value.push(...res.data.playlists);
+        } else {
+            playlists.value = res.data.playlists;
+        }
+
+        reachedEnd.value = res.data.reachedEnd;
+        searchParams.value.skip = playlists.value.length;
+
+    } catch (e) {
+        window?.$emitter?.emit('toast', { error: e });
+    } finally {
+        isLoading.value = false;
+    }
+
+}
+
+onMounted(() => {
+    performSearch();
+})
+
+let searchTimeout;
+
+watch(search, () => {
+    clearTimeout(searchTimeout);
+    searchTimeout = setTimeout(() => {
+        searchParams.value.q = search.value;
+        searchParams.value.skip = 0;
+        performSearch();
+    }, 500);
+})
+
+</script>
+
+<template>
+
+    <div class="my-3 flex justify-between gap-2">
+        <Button outlined>
+            <span class="material-symbols-outlined">playlist_add</span>
+            Add to playlist
+        </Button>
+        <div class="flex gap-2 items-center">
+            <IconField>
+                <InputIcon>
+                    <span class="material-symbols-outlined">search</span>
+                </InputIcon>
+                <InputText v-model="search" size="small" placeholder="Search..." />
+                <InputIcon class="cursor-pointer" @click="search = ''">
+                    <span class="material-symbols-outlined">close</span>
+                </InputIcon>
+            </IconField>
+            <Button severity="secondary" icon-only size="small" @click="performSearch(false)">
+                <span class="material-symbols-outlined">refresh</span>
+            </Button>
+        </div>
+    </div>
+    <DataTable :value="playlists" :loading="isLoading" lazy table-style="min-width: 50rem" data-key="id" class="my-2">
+        <Column header="Name" field="title" />
+        <Column header="Assets">
+            <template #body="column">
+                <span>{{ (column.data.asset_count || 0).toLocaleString() }}</span>
+            </template>
+        </Column>
+        <Column header="Action">
+            <template #body="column">
+                <Button size="small" severity="secondary" icon-only outlined>
+                    <span class="material-symbols-outlined">remove</span>
+                </Button>
+            </template>
+        </Column>
+
+        <template #empty>
+            <p>No playlists found for this asset</p>
+        </template>
+
+        <template #footer>
+            <Button severity="secondary" :disabled="isLoading" @click="loadMore" v-if="!reachedEnd">
+                <span class="material-symbols-outlined animate-spin" v-if="isLoading">progress_activity</span>
+                <span class="material-symbols-outlined" v-else>cached</span>
+                {{ isLoading ? 'Loading...' : 'Load more' }}
+            </Button>
+            <span v-else class="text-gray-400 text-xs">End reached</span>
+        </template>
+    </DataTable>
+
+</template>

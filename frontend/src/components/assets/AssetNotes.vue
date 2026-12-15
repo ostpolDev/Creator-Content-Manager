@@ -4,6 +4,7 @@ import RouterIconButton from '../RouterIconButton.vue';
 import api from '@/services/api.js';
 import DateTimeString from '../DateTimeString.vue';
 import { useConfirm } from 'primevue/useconfirm';
+import { toParams } from '@/modules/helpers.js';
 
 const { asset } = defineProps({
     asset: { required: true }
@@ -31,6 +32,7 @@ const isSubmitDisabled = computed(() => isLoadingCreate.value || !noteContent.va
 
 const createNote = async () => {
     isLoadingCreate.value = true;
+    reachedEnd.value = false;
 
     try {
 
@@ -58,9 +60,7 @@ const performSearch = async (append) => {
 
     try {
 
-        const params = new URLSearchParams(Object.fromEntries(
-            Object.entries(searchQuery.value).map(([key, value]) => [key, String(value)])
-        ));
+        const params = toParams(searchQuery.value);
 
         const res = await api.get(`/api/notes/list?${params.toString()}`);
 
@@ -71,6 +71,7 @@ const performSearch = async (append) => {
         }
 
         reachedEnd.value = res.data.reachedEnd;
+        searchQuery.value.skip = notes.value.length;
 
     } catch (e) {
         window?.$emitter?.emit('toast', { error: e });
