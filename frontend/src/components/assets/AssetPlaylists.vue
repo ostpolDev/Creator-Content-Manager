@@ -41,6 +41,11 @@ const performSearch = async (append) => {
 
 onMounted(() => {
     performSearch();
+
+    window?.$emitter?.on('refresh_playlists', () => {
+        searchParams.value.skip = 0;
+        performSearch();
+    })
 })
 
 let searchTimeout;
@@ -98,7 +103,7 @@ watch(search, () => {
         </template>
 
         <template #footer>
-            <Button severity="secondary" :disabled="isLoading" @click="loadMore" v-if="!reachedEnd">
+            <Button severity="secondary" :disabled="isLoading" @click="performSearch(false)" v-if="!reachedEnd">
                 <span class="material-symbols-outlined animate-spin" v-if="isLoading">progress_activity</span>
                 <span class="material-symbols-outlined" v-else>cached</span>
                 {{ isLoading ? 'Loading...' : 'Load more' }}
