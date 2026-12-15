@@ -20,3 +20,12 @@ export function toParams(obj) {
         Object.entries(obj).map(([key, value]) => [key, String(value)])
     ));
 }
+
+export function openPlaylistModal(asset_id) {
+    window?.$emitter?.emit('asset_playlist_dialogue', asset_id);
+}
+
+export function closePlaylistModal() {
+    window?.$emitter?.emit('asset_playlist_dialogue_close');
+}
+

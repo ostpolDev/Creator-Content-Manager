@@ -1,5 +1,5 @@
 <script setup>
-import { toParams } from '@/modules/helpers';
+import { openPlaylistModal, toParams } from '@/modules/helpers';
 import api from '@/services/api';
 import { onMounted, ref, watch } from 'vue';
 
@@ -58,8 +58,8 @@ watch(search, () => {
 
 <template>
 
-    <div class="my-3 flex justify-between gap-2">
-        <Button outlined>
+    <div class="my-3 flex justify-between gap-2 items-center">
+        <Button outlined @click="openPlaylistModal(asset)">
             <span class="material-symbols-outlined">playlist_add</span>
             Add to playlist
         </Button>
@@ -82,7 +82,7 @@ watch(search, () => {
         <Column header="Name" field="title" />
         <Column header="Assets">
             <template #body="column">
-                <span>{{ (column.data.asset_count || 0).toLocaleString() }}</span>
+                <span :title="column.data.asset_count || 0">{{ (column.data.asset_count || 0).toLocaleString() }}</span>
             </template>
         </Column>
         <Column header="Action">

@@ -6,7 +6,7 @@ import AssetReferences from '@/components/assets/AssetReferences.vue';
 import Comments from '@/components/Comments.vue';
 import RouterIconButton from '@/components/RouterIconButton.vue';
 import VideoList from '@/components/VideoList.vue';
-import { toURL } from '@/modules/helpers';
+import { openPlaylistModal, toURL } from '@/modules/helpers';
 import modifyQueryParameter from '@/modules/routerHelpers';
 import api from '@/services/api';
 import { onMounted, ref, watch } from 'vue';
@@ -219,7 +219,7 @@ watch(() => route.params.id, () => {
                     <span class="material-symbols-outlined" v-else>{{ liked.isLiked ? 'star_shine' : 'star' }}</span>
                 </Button>
                 <RouterIconButton v-if="res.asset.source" target="_BLANK" v-tooltip="'Open source'" :rounded="true" :outlined="true" severity="secondary" icon="link" :route="res.asset.source" />
-                <Button icon-only v-tooltip="'Add to playlist'" rounded outlined severity="secondary">
+                <Button icon-only v-tooltip="'Add to playlist'" rounded outlined severity="secondary" @click="openPlaylistModal(res.asset.id)">
                     <span class="material-symbols-outlined">playlist_add</span>
                 </Button>
                 <Button icon-only v-tooltip="'Delete'" rounded outlined severity="danger" v-if="res.isAuthor">

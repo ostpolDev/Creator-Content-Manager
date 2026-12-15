@@ -3,10 +3,17 @@ import { useRouter } from 'vue-router';
 import Navigation from './components/Navigation.vue';
 import { useAuthStore } from './stores/auth.js';
 import { useToast } from 'primevue/usetoast';
+import { defineAsyncComponent } from 'vue';
 
 const auth = useAuthStore();
 const router = useRouter();
 const toast = useToast();
+
+const AssetPlaylistDialog = defineAsyncComponent({
+    loader: () => import("@/components/assets/AssetPlaylistDialog.vue"),
+    delay: 200,
+    timeout: 1000
+})
 
 window.$emitter.on("toast", (data) => {
     if (data.error) {
@@ -28,6 +35,7 @@ window.$emitter.on("toast", (data) => {
     <Toast />
     <ConfirmPopup />
     <section v-if="auth.isAuthenticated && !auth.isLoggingOut">
+        <AssetPlaylistDialog />
         <nav>
             <Navigation />
         </nav>
