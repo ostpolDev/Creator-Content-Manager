@@ -5,6 +5,7 @@ import api from '@/services/api';
 import { useAuthStore } from '@/stores/auth';
 import { onMounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
+import DateTimeString from '../DateTimeString.vue';
 
 const { searchParam, sortField, sortOrder, hasLoadMore, limit, filterable, sortable, searchable, userid, autofocusSearch, reference } = defineProps([
     'searchParam', 'sortField', 'sortOrder', 'hasLoadMore', 'limit', 'filterable', 'sortable', 'searchable', 'userid', 'autofocusSearch', 'reference'
@@ -269,7 +270,7 @@ const preview = (id, type) => {
         </Column>
         <Column header="Uploaded" field="created_at" :sortable="sortable">
             <template #body="column">
-                {{ new Date(column.data.created_at).toLocaleString() }}
+                <DateTimeString :date="column.data.created_at" />
             </template>
         </Column>
         <Column header="Tags" field="tags">
