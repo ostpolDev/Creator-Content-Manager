@@ -179,7 +179,7 @@ watch(() => route.params.id, () => {
                         <span class="material-symbols-outlined">comment</span> Comments <span v-if="res.numbers.commentCount != '0'">({{ parseInt(res.numbers.commentCount).toLocaleString() }})</span>
                     </Tab>
                     <Tab :value="2" class="flex items-center">
-                        <span class="material-symbols-outlined">link</span> References
+                        <span class="material-symbols-outlined">link</span> References <span v-if="res.numbers.referenceCount != '0'">({{ parseInt(res.numbers.referenceCount).toLocaleString() }})</span>
                     </Tab>
                     <Tab :value="3" class="flex items-center">
                         <span class="material-symbols-outlined">playlist_add</span> Playlists <span v-if="res.numbers.playlistCount != '0'">({{ parseInt(res.numbers.playlistCount).toLocaleString() }})</span>

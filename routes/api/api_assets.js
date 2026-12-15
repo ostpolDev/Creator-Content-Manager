@@ -779,6 +779,11 @@ router.get("/fullinfo/:id", async (req, res, next) => {
             return playlistcount[0].CNT;
         })
 
+        const referenceCount = await GetCachedNumber(`A:${asset[0].id}-reference-count`, async () => {
+            const referenceCount = await knex("asset_references").where({"asset_a": asset[0].id}).count("asset_a as CNT");
+            return referenceCount[0].CNT;
+        })
+
 
         // TODO: Maybe cache?
         const noteCount = await knex("asset_notes").where({"asset_notes.asset_id": asset[0].id, "notes.author": req.user.id})
@@ -798,7 +803,8 @@ router.get("/fullinfo/:id", async (req, res, next) => {
                 lastDownload: downloadCount[0] ? downloadCount[0].updated_at : -1,
                 videoCount,
                 noteCount: noteCount[0].CNT,
-                playlistCount: playlistCount
+                playlistCount,
+                referenceCount
             }
         })
 
