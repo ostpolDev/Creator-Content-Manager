@@ -28,6 +28,9 @@ export default defineConfig({
     },
     build: {
         rolldownOptions: {
+            watch: {
+                exclude: "dist/**"
+            },
             output: {
                 dir: "../public/dist",
                 cleanDir: true,
