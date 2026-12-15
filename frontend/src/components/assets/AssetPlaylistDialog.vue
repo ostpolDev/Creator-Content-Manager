@@ -2,6 +2,7 @@
 import { toParams } from '@/modules/helpers';
 import api from '@/services/api';
 import { onMounted, ref, watch } from 'vue';
+import AssetCreatePlaylistDialog from './AssetCreatePlaylistDialog.vue';
 
 const isShown = ref(false);
 const isLoading = ref(false);
@@ -11,12 +12,8 @@ const search = ref("");
 const searchQuery = ref({ skip: 0, limit: 25, q: "", exclusive: false, asset: "" });
 const reachedEnd = ref(false);
 
-const newPlaylistName = ref("");
-const newPlaylistDescription = ref("");
-const newPlaylistPublic = ref(false);
-const newPlaylistAutoAdd = ref(true);
 const showNewPlaylist = ref(false);
-const newPlaylistLoading = ref(false);
+const newPlaylistName = ref("");
 
 const showModal = async (id) => {
     isLoading.value = true;
@@ -83,39 +80,15 @@ const modifyAsset = async (mode, playlist_id) => {
 
 const createPlaylist = () => {
     newPlaylistName.value = search.value;
-    newPlaylistDescription.value = "";
-    newPlaylistPublic.value = false;
-    newPlaylistAutoAdd.value = true;
     showNewPlaylist.value = true;
 }
 
-const submitCreateNewPlaylist = async () => {
-    newPlaylistLoading.value = true;
-
-    try {
-
-        const res = await api.post("/api/assets/playlists/add", {
-            name: newPlaylistName.value,
-            description: newPlaylistDescription.value,
-            public: newPlaylistPublic.value,
-        })
-
-        if (newPlaylistAutoAdd.value && res.data.playlist) {
-            await modifyAsset("add", res.data.playlist);
-        } else {
-            searchQuery.value.skip = 0;
-            searchQuery.value.q = "";
-            search.value = "";
-            performSearch();
-        }
-
-        showNewPlaylist.value = false;
-
-    } catch (e) {
-        window?.$emitter?.emit('toast', { error: e });
-    } finally {
-        newPlaylistLoading.value = false;
-    }
+const playlistCreated = () => {
+    searchQuery.value.skip = 0;
+    searchQuery.value.q = "";
+    search.value = "";
+    window?.$emitter?.emit('refresh_playlists');
+    performSearch();
 }
 
 let searchTimeout;
@@ -150,38 +123,8 @@ onMounted(() => {
 </script>
 
 <template>
-    <Dialog v-model:visible="showNewPlaylist" modal header="Create a new playlist" :style="{maxWidth: '25rem', width: '100%'}">
-        <div class="flex flex-col gap-1.5 mx-auto w-full">
-            <Label for="new-playlist-name">Playlist title</Label>
-            <InputText id="new-playlist-name" v-model="newPlaylistName" placeholder="Title your playlist..." required />
-            <small class="text-xs text-right">{{ newPlaylistName.length }} / 128</small>
-        </div>
-        <div class="flex flex-col gap-1.5 mx-auto w-full mt-4">
-            <Label for="new-playlist-description">Description (optional)</Label>
-            <Textarea id="new-playlist-description" v-model="newPlaylistDescription" placeholder="Describe your playlist (optional)..." />
-            <small class="text-xs text-right">{{ newPlaylistDescription.length }} / 2048</small>
-        </div>
-        <div class="flex items-center gap-2 mt-4">
-            <Checkbox v-model="newPlaylistPublic" binary inputId="public-check" />
-            <Label for="public-check">This playlist is public</Label>
-
-        </div>
-        <div class="flex items-center gap-2 mt-4">
-            <Checkbox v-model="newPlaylistAutoAdd" binary inputId="auto-add-check" />
-            <Label for="auto-add-check">Automatically add the asset to the playlist</Label>
-        </div>
-        <div class="flex gap-2 mt-4">
-            <Button outlined :disabled="newPlaylistLoading || !newPlaylistName" @click="submitCreateNewPlaylist">
-                <span class="material-symbols-outlined animate-spin" v-if="isLoading">progress_activity</span>
-                <span class="material-symbols-outlined" v-else>add</span>
-                Create
-            </Button>
-            <Button severity="secondary" @click="showNewPlaylist = false">
-                <span class="material-symbols-outlined">close</span>
-                Close
-            </Button>
-        </div>
-    </Dialog>
+    <AssetCreatePlaylistDialog v-if="showNewPlaylist" v-model:name="newPlaylistName" v-model:visible="showNewPlaylist" v-model:asset="searchQuery.asset" @created="playlistCreated" />
+    
     <Dialog v-model:visible="isShown" modal header="Add asset to playlist" :style="{maxWidth: '50rem', width: '100%'}">
         <Skeleton v-if="isLoading" height="16px" />
         <div v-else>
