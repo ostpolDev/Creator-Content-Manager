@@ -36,7 +36,30 @@ const performSearch = async (append) => {
     } finally {
         isLoading.value = false;
     }
+    
+}
 
+const removeFromPlaylist = async (id) => {
+    isLoading.value = true;
+
+    try {
+        
+        await api.post("/api/assets/playlists/modifyAssets", {
+            playlist: id,
+            assets: asset,
+            mode: "remove"
+        })
+
+        const index = playlists.value.findIndex(x => x.id == id);
+        if (index != -1) {
+            playlists.value.splice(index, 1);
+        }
+
+    } catch (e) {
+        window?.$emitter?.emit('toast', { error: e });
+    } finally {
+        isLoading.value = false;
+    }
 }
 
 onMounted(() => {
@@ -84,7 +107,13 @@ watch(search, () => {
         </div>
     </div>
     <DataTable :value="playlists" :loading="isLoading" lazy table-style="min-width: 50rem" data-key="id" class="my-2">
-        <Column header="Name" field="title" />
+        <Column header="Name" field="title">
+            <template #body="column">
+                <RouterLink :to="`/assets/playlists/view/${encodeURIComponent(column.data.id)}`">
+                    {{ column.data.title }}
+                </RouterLink>
+            </template>
+        </Column>
         <Column header="Assets">
             <template #body="column">
                 <span :title="column.data.asset_count || 0">{{ (column.data.asset_count || 0).toLocaleString() }}</span>
@@ -93,13 +122,8 @@ watch(search, () => {
         <Column header="Action">
             <template #body="column">
                 <div class="flex gap-2">
-                    <Button size="small" severity="secondary" icon-only outlined v-tooltip="'Remove from playlist'">
+                    <Button size="small" severity="secondary" icon-only outlined v-tooltip="'Remove from playlist'" @click="removeFromPlaylist(column.data.id)">
                         <span class="material-symbols-outlined">remove</span>
-                    </Button>
-                    <Button size="small" severity="secondary" icon-only outlined as-child v-slot="slotProps">
-                        <RouterLink :to="`/assets/playlists/view/${encodeURIComponent(column.data.id)}`" :class="slotProps.class">
-                            <span class="material-symbols-outlined">link</span>
-                        </RouterLink>
                     </Button>
                 </div>
             </template>
