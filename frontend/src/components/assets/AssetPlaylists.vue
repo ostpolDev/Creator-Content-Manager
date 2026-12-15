@@ -2,6 +2,7 @@
 import { openPlaylistModal, toParams } from '@/modules/helpers';
 import api from '@/services/api';
 import { onMounted, ref, watch } from 'vue';
+import RouterIconButton from '../RouterIconButton.vue';
 
 const { asset } = defineProps({ asset: { required: true } });
 
@@ -87,10 +88,13 @@ watch(search, () => {
 <template>
 
     <div class="my-3 flex justify-between gap-2 items-center">
-        <Button outlined @click="openPlaylistModal(asset)">
-            <span class="material-symbols-outlined">playlist_add</span>
-            Add to playlist
-        </Button>
+        <div class="flex gap-2">
+            <Button outlined @click="openPlaylistModal(asset)">
+                <span class="material-symbols-outlined">playlist_add</span>
+                Add to playlist
+            </Button>
+            <RouterIconButton route="/assets/playlists" icon="list" label="My playlists" />
+        </div>
         <div class="flex gap-2 items-center">
             <IconField>
                 <InputIcon>
