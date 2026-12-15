@@ -37,3 +37,20 @@ export function closePreviewModal() {
     window?.$emitter?.emit('close_asset_preview_dialogue');
 }
 
+export function iconFromAssetType(type) {
+    switch (type) {
+        case "music":
+        case "soundEffect":
+            return "play_arrow";
+        case "text":
+            return "description";
+        case "image":
+            return "image";
+        case "video":
+            return "video_cam";
+    
+        default:
+            return "error";
+    }
+}
+

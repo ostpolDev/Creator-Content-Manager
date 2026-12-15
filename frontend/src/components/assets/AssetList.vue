@@ -1,5 +1,5 @@
 <script setup>
-import { openPreviewModal } from '@/modules/helpers';
+import { iconFromAssetType, openPreviewModal } from '@/modules/helpers';
 import modifyQueryParameter from '@/modules/routerHelpers';
 import api from '@/services/api';
 import { useAuthStore } from '@/stores/auth';
@@ -237,7 +237,7 @@ const preview = (id, type) => {
             <template #body="column">
                 <div class="flex gap-2">
                     <Button size="small" severity="secondary" icon-only outlined @click="preview(column.data.id, column.data.type)">
-                        <span class="material-symbols-outlined">play_arrow</span>
+                        <span class="material-symbols-outlined">{{ iconFromAssetType(column.data.type) }}</span>
                     </Button>
                     <Button size="small" severity="secondary" icon-only outlined>
                         <span class="material-symbols-outlined">download</span>
