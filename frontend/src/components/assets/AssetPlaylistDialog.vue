@@ -149,7 +149,14 @@ onMounted(() => {
             </Button>
         </div>
         <DataTable :value="playlists" :loading="isLoading" lazy data-key="id" class="my-2">
-            <Column header="Name" field="title" />
+            <Column header="Name" field="title">
+                <template #body="column">
+                    <RouterLink :to="`/assets/playlists/view/${encodeURIComponent(column.data.id)}`">
+                        {{ column.data.title }}
+                    </RouterLink><br>
+                    <span class="text-xs text-gray-500">{{ column.data.author_display_name }}</span>
+                </template>
+            </Column>
             <Column header="Action">
                 <template #body="column">
                     <div class="flex gap-2 items-center">
