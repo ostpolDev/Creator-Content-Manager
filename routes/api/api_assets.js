@@ -296,8 +296,9 @@ router.get("/list", async (req, res, next) => {
         let reference = req.query.reference;
         let user = req.query.user;
         let playlist = req.query.playlist;
-        let playlistMode = req.query.playlistMode
-;
+        let playlistMode = req.query.playlistMode;
+        let referenceException = req.query.referenceException;
+
         let sort = req.query.sort;
         let order = req.query.order;
 
@@ -348,6 +349,23 @@ router.get("/list", async (req, res, next) => {
                     .andOn("asset_likes.user", "=", req.user.id)
                 })
                 .offset(skip).limit(limit).select(select);
+        } else if (referenceException) {
+            assetQuery = knex("assets")
+                .innerJoin("users", "users.id", "=", "assets.added_by")
+                .leftOuterJoin("asset_likes", (f) => {
+                    f.on("asset_likes.asset", "=", "assets.id")
+                    .andOn("asset_likes.user", "=", req.user.id)
+                })
+                .offset(skip).limit(limit).select([
+                    ...select, 
+                    knex.raw(
+                        `EXISTS (
+                            SELECT 1 FROM asset_references
+                            WHERE asset_references.asset_b = assets.id
+                            AND asset_references.asset_a = ?
+                        ) AS is_referenced`, [referenceException]
+                    )
+                ]);
         } else if (type && type == "fav" && typeof ref != "undefined") {
             // TODO: check if likes are public
             assetQuery = knex("asset_likes").where({"asset_likes.user": ref})

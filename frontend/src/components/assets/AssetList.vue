@@ -5,8 +5,8 @@ import { useAuthStore } from '@/stores/auth';
 import { onMounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 
-const { searchParam, sortField, sortOrder, hasLoadMore, limit, filterable, sortable, searchable, userid, autofocusSearch } = defineProps([
-    'searchParam', 'sortField', 'sortOrder', 'hasLoadMore', 'limit', 'filterable', 'sortable', 'searchable', 'userid', 'autofocusSearch'
+const { searchParam, sortField, sortOrder, hasLoadMore, limit, filterable, sortable, searchable, userid, autofocusSearch, reference } = defineProps([
+    'searchParam', 'sortField', 'sortOrder', 'hasLoadMore', 'limit', 'filterable', 'sortable', 'searchable', 'userid', 'autofocusSearch', 'reference'
 ]);
 
 const router = useRouter();
@@ -21,7 +21,8 @@ const searchQuery = ref({
     search: searchParam && searchParam.trim() ? searchParam : "",
     sortField: sortField || "created_at",
     sortOrder: sortOrder || -1,
-    type: ""
+    type: "",
+    reference: reference || ""
 })
 const reachedEnd = ref(false);
 const editingRows = ref([]);
@@ -90,7 +91,8 @@ const performSearch = async (append) => {
         q: searchQuery.value.search,
         sort: searchQuery.value.sortField,
         order: searchQuery.value.sortOrder,
-        type: searchQuery.value.type
+        type: searchQuery.value.type,
+        reference: searchQuery.value.reference || ""
     });
 
     if (userid) {
@@ -270,6 +272,7 @@ const toggleLike = async (id) => {
                 <span class="noOverflow" :title="column.data.tags || 'No tags'">{{ column.data.tags || "--" }}</span>
             </template>
         </Column>
+        <slot name="columns"></slot>
         <Column :rowEditor="true" bodyStyle="text-align:center"></Column>
 
         <template #footer v-if="hasLoadMore">
