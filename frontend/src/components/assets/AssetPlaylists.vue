@@ -111,7 +111,8 @@ watch(search, () => {
             <template #body="column">
                 <RouterLink :to="`/assets/playlists/view/${encodeURIComponent(column.data.id)}`">
                     {{ column.data.title }}
-                </RouterLink>
+                </RouterLink><br>
+                <span class="text-xs text-gray-500">{{ column.data.author_display_name }}</span>
             </template>
         </Column>
         <Column header="Assets">
