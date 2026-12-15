@@ -29,6 +29,10 @@ const breadcrumb = ref([...baseBreadcrumb])
 const home = ref(null);
 const getURL = ref("");
 
+const fileContentState = ref("loading");
+const fileContent = ref(null);
+const fileContentType = ref("text");
+
 const TABS = ["videos", "comments", "references", "playlists", "notes"];
 
 const currentTabQuery = router.currentRoute.value.query.tab;
@@ -55,6 +59,10 @@ const loadAsset = async (id) => {
         )
 
         getURL.value = toURL(`api/assets/get/${encodeURIComponent(res.value.asset.id)}`);  
+
+        if (response.data.asset.type == "text") {
+            loadFileContent();
+        }
 
     } catch (e) {
         window?.$emitter?.emit('toast', { error: e });
@@ -102,6 +110,25 @@ const loadData = async () => {
     checkLiked();
 }
 
+const loadFileContent = async () => {
+    try {
+        const info = await api.get(`/api/assets/info/${res.value.asset.id}?type=content`);
+        
+        if (info.data.success) {
+            fileContent.value = info.data.content;
+            fileContentType.value = "text";
+        } else if (info.data.type == "embed") {
+            fileContent.value = `/api/assets/get/${encodeURIComponent(res.value.asset.id)}`;
+            fileContentType.value = "embed";
+        }
+        
+        fileContentState.value = "success";
+    } catch (e) {
+        fileContentState.value = "failed";
+        window?.$emitter?.emit('toast', { error: e });
+    }
+}
+
 watch(() => route.params.id, () => {
     loadData();
 }, { immediate: true });
@@ -137,8 +164,14 @@ watch(() => route.params.id, () => {
                 <img class="assetImage" :src="getURL" :alt="res.asset.name">
             </a>
             <video v-else-if="res.asset.type == 'video'" :src="getURL" class="block mx-auto max-w-full max-h-[25dvh]"></video>
-            <Panel header="Content" v-else-if="res.asset.type == 'text'">
-                <!-- TODO: Text assets -->
+            <Panel header="Content" v-else-if="res.asset.type == 'text'" class="mt-4">
+                <Skeleton v-if="fileContentState == 'loading'" />
+                <Message severity="error" v-else-if="fileContentState == 'failed'">Failed to load file contents</Message>
+                <div v-else-if="fileContentState == 'success'">
+                    <pre v-if="fileContentType == 'text' && fileContent" v-html="fileContent" />
+                    <iframe v-else-if="fileContent && fileContentType == 'embed'" :src="fileContent" frameborder="0" />
+                    <p class="text-gray-500" v-else>No file contents</p>
+                </div>
             </Panel>
 
             <pre class="my-4" v-if="res.asset.rendered_description" v-html="res.asset.rendered_description" />
@@ -263,4 +296,19 @@ img.assetImage {
     gap: 15px;
     align-items: center;
 }
+
+iframe {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+}
+</style>
+
+<style>
+pre ul {
+    list-style: disc !important;
+    padding-left: 2ch;
+}
+
 </style>
