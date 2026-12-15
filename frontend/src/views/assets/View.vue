@@ -132,7 +132,7 @@ watch(() => route.params.id, () => {
             <h1 class="text-2xl">{{ res.asset.name }}</h1>
             <p class="text-xs" style="text-transform: capitalize;">{{ res.asset.type }}</p>
 
-            <audio v-if="res.asset.type == 'music' || res.asset.type == 'soundEffect'" :src="getURL" class="block w-full" controls />
+            <audio v-if="res.asset.type == 'music' || res.asset.type == 'soundEffect'" :src="getURL" class="block w-full mb-4" controls />
             <a v-else-if="res.asset.type == 'image'" :href="getURL" class="block">
                 <img class="assetImage" :src="getURL" :alt="res.asset.name">
             </a>
