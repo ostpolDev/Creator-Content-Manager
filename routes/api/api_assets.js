@@ -770,6 +770,15 @@ router.get("/fullinfo/:id", async (req, res, next) => {
             return videoCount[0].CNT;
         })
 
+        const playlistCount = await GetCachedNumber(`A:${asset[0].id}-playlist_count-${req.user.id}`, async () => {
+            const playlistcount = await knex("playlist_assets").where({"playlist_assets.asset_id": asset[0].id})
+                .andWhere({"playlist_users.user_id": req.user.id})
+                .innerJoin("playlist_users", "playlist_users.id", "=", "playlist_assets.playlist_id")
+                .count("playlist_assets.asset_id as CNT");
+
+            return playlistcount[0].CNT;
+        })
+
 
         // TODO: Maybe cache?
         const noteCount = await knex("asset_notes").where({"asset_notes.asset_id": asset[0].id, "notes.author": req.user.id})
@@ -788,7 +797,8 @@ router.get("/fullinfo/:id", async (req, res, next) => {
                 downloadCount: downloadCount[0] ? downloadCount[0].count : -1,
                 lastDownload: downloadCount[0] ? downloadCount[0].updated_at : -1,
                 videoCount,
-                noteCount: noteCount[0].CNT
+                noteCount: noteCount[0].CNT,
+                playlistCount: playlistCount
             }
         })
 
