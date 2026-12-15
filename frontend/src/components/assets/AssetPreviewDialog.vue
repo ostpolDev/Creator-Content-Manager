@@ -35,6 +35,28 @@ const loadPreview = async () => {
     }
 }
 
+const loadBasicInfo = async () => {
+    isLoading.value = true;
+    fileContentState.value = "loading";
+
+    try {
+
+        const res = await api.get(`/api/assets/info/${encodeURIComponent(asset.value.id)}?type=none`);
+        asset.value = res.data.asset;
+
+        fileContentState.value = "success";
+        fileContentType.value = "default";
+        fileContent.value = `/api/assets/get/${encodeURIComponent(asset.value.id)}`
+        isLoading.value = false;
+
+    } catch (e) {
+        window?.$emitter?.emit('toast', { error: e });
+        hasFailed.value = true;
+    } finally {
+        isLoading.value = false;
+    }
+}
+
 onMounted(() => {
     window.$emitter.on("asset_preview_dialogue", (data) => {
         if (data.type == "music" || data.type == "soundEffect") {
@@ -42,16 +64,19 @@ onMounted(() => {
             return;
         }
 
+        fileContentState.value = "loading";
+        fileContent.value = null;
+        fileContentType.value = "text";
+
         asset.value.id = data.id;
         asset.value.type = data.type;
+        asset.value.name = "";
         isShown.value = true;
 
         if (asset.value.type == "text") {
             loadPreview();
         } else {
-            fileContentState.value = "success";
-            fileContentType.value = "default";
-            fileContent.value = `/api/assets/get/${encodeURIComponent(asset.value.id)}`
+            loadBasicInfo();
         }
     })
     window.$emitter.on("close_asset_preview_dialogue", (id) => {
