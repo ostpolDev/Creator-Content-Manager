@@ -128,7 +128,7 @@ onMounted(() => {
         </Column>
         <Column header="Assets">
             <template #body="column">
-                <span :title="column.data.assets">{{ (column.data.assets || 0).toLocaleString() }}</span>
+                <span :title="column.data.asset_count">{{ (column.data.asset_count || 0).toLocaleString() }}</span>
             </template>
         </Column>
         <Column :rowEditor="true" bodyStyle="text-align:center"></Column>
