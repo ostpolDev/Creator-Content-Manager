@@ -3,8 +3,6 @@ import BatchList from '@/components/batches/BatchList.vue';
 import api from '@/services/api';
 import { onMounted, ref } from 'vue';
 
-// TODO: Make search query work over URL
-
 const breadcrumb = ref([
     { icon: "home", url: "/" },
     { icon: "description", url: "/assets", label: "Assets" },
@@ -55,6 +53,6 @@ onMounted(() => {
         <p>Batches may store images or artist names as well as unique names.</p>
     </Message>
 
-    <BatchList />
+    <BatchList :search-parm="query" />
 
 </template>

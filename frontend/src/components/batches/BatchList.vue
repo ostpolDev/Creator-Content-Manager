@@ -3,11 +3,17 @@ import { toParams } from '@/modules/helpers';
 import api from '@/services/api';
 import { onMounted, ref, watch } from 'vue';
 import DateTimeString from '../DateTimeString.vue';
+import { useRouter } from 'vue-router';
+import modifyQueryParameter from '@/modules/routerHelpers.js';
+
+const router = useRouter();
+const query = ref(router.currentRoute.value.query.q);
+const type = ref(router.currentRoute.value.query.type);
 
 const batches = ref([]);
 const isLoading = ref(true);
-const searchQuery = ref({skip: 0, limit: 25, type: "batch", q: ""});
-const search = ref("");
+const searchQuery = ref({skip: 0, limit: 25, type: "batch", q: query || ""});
+const search = ref(query);
 const reachedEnd = ref(false);
 const editingRows = ref([]);
 
@@ -27,14 +33,16 @@ const searchTypes = ref([
 ])
 const searchType = ref(searchTypes.value[0]);
 
+watch(() => router.currentRoute.value.query.q, (val) => search.value = val);
+
 const performSearch = async (append) => {
     isLoading.value = true;
     reachedEnd.value = false;
 
     try {
 
-        const searchParms = toParams(searchQuery.value);
-        const res = await api.get(`/api/batches/list?${searchParms.toString()}`);
+        const params = toParams(searchQuery.value);
+        const res = await api.get(`/api/batches/list?${params.toString()}`);
 
         if (append) {
             batches.value.push(...res.data.items);
@@ -87,6 +95,8 @@ const onRowEditSave = async (e) => {
 const onTypeChange = () => {
     searchQuery.value.type = searchType.value.value;
     searchQuery.value.skip = 0;
+
+    modifyQueryParameter(router, "type", searchQuery.value.type);
     performSearch();
 }
 
@@ -102,6 +112,14 @@ watch(search, () => {
 })
 
 onMounted(() => {
+    if (type.value) {
+        const index = searchTypes.value.findIndex(x => x.value == type.value);
+        if (index != -1) {
+            searchType.value = searchTypes.value[index];
+            searchQuery.value.type = searchType.value.value;
+        }
+    }
+
     performSearch();
 })
 
