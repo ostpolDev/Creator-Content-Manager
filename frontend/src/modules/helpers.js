@@ -21,8 +21,14 @@ export function toParams(obj) {
     ));
 }
 
-export function openPlaylistModal(asset_id) {
-    window?.$emitter?.emit('asset_playlist_dialogue', asset_id);
+export function openPlaylistModal(asset_id, type) {
+    if (!type || type == "asset") {
+        window?.$emitter?.emit('asset_playlist_dialogue', asset_id);
+    } else if (type == 'batch') {
+        window?.$emitter?.emit('batch_playlist_dialogue', asset_id);
+    } else {
+        console.error(`Invalid playlist asset type: ${type}`);
+    }
 }
 
 export function closePlaylistModal() {

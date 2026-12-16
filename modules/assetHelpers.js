@@ -51,7 +51,7 @@ async function TriggerMassDownload(assetIds, userId) {
 
         let updateRes = await knex("downloads").whereIn("asset", assetIds).andWhere({user: userId}).increment("count", 1).update({updated_at: new Date()}).returning("asset");
         let updatedIds = updateRes.map(x => x.asset);
-        let missing = assetIds.map(x => !updatedIds.includes(x)).map(x => ({
+        let missing = assetIds.filter(x => !updatedIds.includes(x)).map(x => ({
             asset: x,
             user: userId,
             count: 1

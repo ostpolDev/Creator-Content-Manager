@@ -4,8 +4,11 @@ const path = require('path');
 const paths = require('../../modules/paths');
 const fs = require('fs');
 const { GetCachedNumber } = require('../../modules/numberCache');
-const { licenseTypes, ParseLegalText } = require('../../modules/assetHelpers');
+const { licenseTypes, ParseLegalText, TriggerMassDownload } = require('../../modules/assetHelpers');
 const { UnzipString } = require('../../modules/textHelpers');
+const { ZipArchive } = require('archiver');
+const { randomUUID } = require('crypto');
+const logger = require('../../modules/logger');
 
 const TYPES = ["batch", "single", "album"]
 
@@ -338,6 +341,61 @@ router.get("/fullinfo/:id", async (req, res, next) => {
     })
 
     return res.status(200).json({ success: true, batch: batch[0], asset: assetInBatch[0], isAuthor: assetInBatch[0].author_id == req.user.id, licenseTypes, commentCount });
+})
+
+router.get("/download/:id", async (req, res, next) => {
+    let batchId = req.params.id;
+    try {
+
+        let batch = await knex("batches").where({id: batchId}).limit(1).select(["id", "name"]);
+        if (!batch[0]) {
+            return next();
+        }
+
+        let assets = await knex("assets").where({batch: batch[0].id}).select(["id", "path", "name", "extension"]);
+        if (assets.length <= 0) {
+            return next();
+        }
+
+        let outputPath = path.join(paths.tmp, `${randomUUID()}.zip`);
+        let outputStream = fs.createWriteStream(outputPath);
+        let archive = new ZipArchive({ zlib: { level: 9 } });
+
+        outputStream.on("close", async () => {
+            logger.info(`Created batch archive with ${archive.pointer()} bytes`);
+
+            let assetIds = assets.map(x => x.id);
+            await knex("asset_infos").whereIn("id", assetIds).increment("downloads", 1);
+            await TriggerMassDownload(assetIds, req.user.id);
+
+            res.setHeader('Content-disposition', 'attachment; filename=' + paths.MakeSafeFile(`${batch[0].name}.zip`));
+            res.setHeader('Content-type', "application/zip");
+            res.setHeader('Content-length', archive.pointer());
+
+            let readStream = fs.createReadStream(outputPath);
+            readStream.pipe(res).on("finish", () => {
+                if (fs.existsSync(outputPath)) {
+                    fs.unlinkSync(outputPath);
+                }
+            })
+
+        })
+
+        archive.on("error", (err) => {
+            return next(err);
+        })
+        archive.pipe(outputStream);
+        assets.forEach(asset => {
+            let assetPath = path.join(paths.uploads, asset.path);
+            if (fs.existsSync(assetPath)) {
+                archive.file(assetPath, {name: paths.MakeSafeFile(asset.name + asset.extension)});
+            }
+        })
+        archive.finalize();
+
+    } catch (e) {
+        return next(e);
+    }
 })
 
 module.exports = router;
