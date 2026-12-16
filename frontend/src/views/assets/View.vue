@@ -10,11 +10,13 @@ import VideoList from '@/components/VideoList.vue';
 import { openPlaylistModal, toURL } from '@/modules/helpers';
 import modifyQueryParameter from '@/modules/routerHelpers';
 import api from '@/services/api';
-import { onMounted, ref, watch } from 'vue';
+import { ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
+import { useConfirm } from "primevue/useconfirm";
 
 const router = useRouter();
 const route = useRoute();
+const confirm = useConfirm();
 
 const res = ref(null);
 const isLoading = ref(true);
@@ -128,6 +130,41 @@ const loadFileContent = async () => {
         fileContentState.value = "failed";
         window?.$emitter?.emit('toast', { error: e });
     }
+}
+
+const deleteAsset = () => {
+    confirm.require({
+        message: "Deleting an asset cannot be undone and will delete all the files and data associated with it. Are you sure you want to proceed?",
+        header: "Are you sure?",
+        rejectProps: {
+            label: "Cancel",
+            severity: "secondary",
+            outlined: true
+        },
+        acceptProps: {
+            label: "Delete",
+            severity: "danger",
+        },
+        accept: async () => {
+            if (!res.value.asset.id) {
+                window?.$emitter?.emit('toast', { severity: "error", msg: "No asset id was found!" });
+                return;
+            }
+            isLoading.value = true;
+            try {
+
+                const r = await api.post("/api/assets/delete", {
+                    asset: res.value.asset.id
+                })
+
+                router.push({ name: "Assets" });
+            } catch (e) {
+                window?.$emitter?.emit('toast', { error: e });
+            } finally {
+                isLoading.value = false;
+            }
+        }
+    })
 }
 
 watch(() => route.params.id, () => {
@@ -245,7 +282,7 @@ watch(() => route.params.id, () => {
                 <Button icon-only v-tooltip="'Add to playlist'" rounded outlined severity="secondary" @click="openPlaylistModal(res.asset.id)">
                     <span class="material-symbols-outlined">playlist_add</span>
                 </Button>
-                <Button icon-only v-tooltip="'Delete'" rounded outlined severity="danger" v-if="res.isAuthor">
+                <Button icon-only v-tooltip="'Delete'" rounded outlined severity="danger" v-if="res.isAuthor" @click="deleteAsset()">
                     <span class="material-symbols-outlined">delete</span>
                 </Button>
             </div>
