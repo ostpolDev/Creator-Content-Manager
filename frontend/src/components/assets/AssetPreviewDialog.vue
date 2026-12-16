@@ -60,7 +60,7 @@ const loadBasicInfo = async () => {
 onMounted(() => {
     window.$emitter.on("asset_preview_dialogue", (data) => {
         if (data.type == "music" || data.type == "soundEffect") {
-            // TODO: Audio player!
+            window.$emitter.emit('show_music_player', data.id);
             return;
         }
 

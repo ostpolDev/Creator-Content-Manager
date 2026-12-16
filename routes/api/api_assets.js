@@ -484,20 +484,33 @@ router.get("/info/:id", async (req, res, next) => {
     try {
 
         let type = req.query.type || "none";
+        let author = req.query.author == "true";
+
+        let selects = [
+            "assets.id", "assets.name", "assets.type", "assets.tags", "assets.created_at", "assets.extension",
+            "batches.name as batch_name", "batches.id as batch_id", "batches.type as batch_type", "batches.image_url as batch_image_url", "batches.artist as batch_artist"
+        ];
 
         if (type == "none") {
-            let asset = await knex("assets").where({"assets.id": req.params.id})
+            let asset = knex("assets").where({"assets.id": req.params.id})
             .innerJoin("batches", "batches.id", "=", "assets.batch")
-            .limit(1).select([
-                "assets.id", "assets.name", "assets.type", "assets.tags", "assets.created_at", "assets.extension",
-                "batches.name as batch_name", "batches.id as batch_id", "batches.type as batch_type", "batches.image_url as batch_image_url", "batches.artist as batch_artist"
-            ])
-    
-            if (!asset[0]) {
-                return next();
+            .limit(1);
+
+            if (author) {
+                selects.push("users.id as author_id", "users.username as author_username", "users.display_name as author_display_name");
+                asset.innerJoin("users", "users.id", "=", "assets.added_by")
             }
+
+            asset.select(selects);
+
+            asset.then((assets) => {
+                if (!assets[0]) {
+                    return next();
+                }
+        
+                return res.status(200).json({success: true, asset: assets[0]});
+            })
     
-            return res.status(200).json({success: true, asset: asset[0]});
         } else if (type == "content") {
             let asset = await knex("assets").where({"assets.id": req.params.id, "assets.type": "text"})
                 .innerJoin("asset_infos", "asset_infos.id", "=", "assets.id").select(["assets.id", "assets.path", "asset_infos.mime", "assets.extension", "assets.name", "assets.type"]);

@@ -255,4 +255,14 @@ router.get("/all/:id", async (req, res, next) => {
     }
 })
 
+router.get("/cover/:id", (req, res, next) => {
+    let safeId = paths.MakeSafe(req.params.id);
+    let targetPath = path.join(paths.covers, `${safeId}.webp`);
+    if (!fs.existsSync(targetPath)) {
+        return res.status(404).send();
+    }
+    res.set('Cache-Control', 'public, max-age=30');
+    return res.sendFile(targetPath);
+})
+
 module.exports = router;

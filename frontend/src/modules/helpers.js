@@ -54,3 +54,16 @@ export function iconFromAssetType(type) {
     }
 }
 
+export function formatTime(time) {
+    if (!time) {
+        return "00:00";
+    }
+    let date = undefined;
+    if (time < 3600) {
+        date = new Date(time * 1000).toISOString().substring(14, 19);
+    } else {
+        date = new Date(time * 1000).toISOString().substring(11, 16);
+    }
+    return date;
+}
+
