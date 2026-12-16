@@ -95,7 +95,7 @@ watch(() => router.currentRoute.value.params.id, (newId) => {
                         <span class="material-symbols-outlined">description</span> Description
                     </Tab>
                     <Tab :value="2" class="flex items-center">
-                        <span class="material-symbols-outlined">comment</span> Comments
+                        <span class="material-symbols-outlined">comment</span> Comments <span v-if="res.commentCount > 0">({{ res.commentCount.toLocaleString() }})</span>
                     </Tab>
                 </TabList>
                 <TabPanels unstyled>
