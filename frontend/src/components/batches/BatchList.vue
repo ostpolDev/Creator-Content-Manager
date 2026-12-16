@@ -6,10 +6,26 @@ import DateTimeString from '../DateTimeString.vue';
 
 const batches = ref([]);
 const isLoading = ref(true);
-const searchQuery = ref({skip: 0, limit: 25, single: false, q: ""});
+const searchQuery = ref({skip: 0, limit: 25, type: "batch", q: ""});
 const search = ref("");
 const reachedEnd = ref(false);
 const editingRows = ref([]);
+
+const searchTypes = ref([
+    {
+        label: "Batches",
+        value: "batch"
+    },
+    {
+        label: "Albums",
+        value: "album"
+    },
+    {
+        label: "Single",
+        value: "single"
+    }
+])
+const searchType = ref(searchTypes.value[0]);
 
 const performSearch = async (append) => {
     isLoading.value = true;
@@ -68,6 +84,12 @@ const onRowEditSave = async (e) => {
     }
 }
 
+const onTypeChange = () => {
+    searchQuery.value.type = searchType.value.value;
+    searchQuery.value.skip = 0;
+    performSearch();
+}
+
 let searchTimeout;
 
 watch(search, () => {
@@ -86,19 +108,22 @@ onMounted(() => {
 </script>
 
 <template>
-    <div class="mt-3 flex justify-end gap-2">
-        <IconField>
-            <InputIcon>
-                <span class="material-symbols-outlined">search</span>
-            </InputIcon>
-            <InputText v-model="search" size="small" placeholder="Search..."/>
-            <InputIcon class="cursor-pointer" @click="search = ''">
-                <span class="material-symbols-outlined">close</span>
-            </InputIcon>
-        </IconField>
-        <Button severity="secondary" icon-only size="small" @click="performSearch()">
-            <span class="material-symbols-outlined">refresh</span>
-        </Button>
+    <div class="mt-3 flex justify-between gap-2 items-center">
+        <Select @change="onTypeChange" v-model="searchType" id="type-input" size="small" :options="searchTypes" option-label="label" filter filterBy="label" checkmark placeholder="Select a batch type" />
+        <div class="flex gap-2">
+            <IconField>
+                <InputIcon>
+                    <span class="material-symbols-outlined">search</span>
+                </InputIcon>
+                <InputText v-model="search" size="small" placeholder="Search..."/>
+                <InputIcon class="cursor-pointer" @click="search = ''">
+                    <span class="material-symbols-outlined">close</span>
+                </InputIcon>
+            </IconField>
+            <Button severity="secondary" icon-only size="small" @click="performSearch()">
+                <span class="material-symbols-outlined">refresh</span>
+            </Button>
+        </div>
     </div>
     <DataTable :value="batches" class="my-4" :loading="isLoading" lazy data-key="id" edit-mode="row"
         @row-edit-save="onRowEditSave" v-model:editingRows="editingRows">
