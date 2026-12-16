@@ -12,13 +12,23 @@ const router = createRouter({
         {
             path: "/assets",
             name: "Assets",
-            component: () => import("@/views/Assets.vue")
+            component: () => import("@/views/assets/Index.vue")
         },
         {
             path: "/assets/view/:id",
             name: "View asset",
             component: () => import("@/views/assets/View.vue")
         },
+        {
+            path: "/assets/batches",
+            name: "Batches",
+            component: () => import("@/views/batches/Index.vue")
+        },
+        // {
+        //     path: "/assets/view/:id",
+        //     name: "View asset",
+        //     component: () => import("@/views/assets/View.vue")
+        // },
 
         {
             path: "/login",

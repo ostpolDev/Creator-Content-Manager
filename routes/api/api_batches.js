@@ -3,6 +3,7 @@ const { knex } = require('../../modules/database');
 const path = require('path');
 const paths = require('../../modules/paths');
 const fs = require('fs');
+const { GetCachedNumber } = require('../../modules/numberCache');
 
 const TYPES = ["batch", "single", "album"]
 
@@ -263,6 +264,18 @@ router.get("/cover/:id", (req, res, next) => {
     }
     res.set('Cache-Control', 'public, max-age=30');
     return res.sendFile(targetPath);
+})
+
+router.get("/stats", async (req, res, next) => {
+    try {
+        let batchCount = await GetCachedNumber("batch_count", async () => {
+            let newCount = await knex("batches").where("asset_count", ">", 1).count("id as CNT");
+            return newCount[0].CNT;
+        })
+        return res.status(200).json({ success: true, count: batchCount });
+    } catch (e) {
+        return next(e);
+    }
 })
 
 module.exports = router;
