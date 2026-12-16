@@ -109,7 +109,8 @@ onMounted(() => {
 
 <template>
     <div class="mt-3 flex justify-between gap-2 items-center">
-        <Select @change="onTypeChange" v-model="searchType" id="type-input" size="small" :options="searchTypes" option-label="label" filter filterBy="label" checkmark placeholder="Select a batch type" />
+        <Select @change="onTypeChange" v-model="searchType" id="type-input" size="small" :options="searchTypes"
+            option-label="label" filter filterBy="label" checkmark placeholder="Select a batch type" />
         <div class="flex gap-2">
             <IconField>
                 <InputIcon>
