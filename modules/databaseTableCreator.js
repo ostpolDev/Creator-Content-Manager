@@ -1,7 +1,5 @@
 const { Knex } = require('knex');
 const logger = require('./logger.js');
-const { VERSION_STRING } = require('./data.js');
-const MigrationHelpers = require('./databaseMigrationHelpers.js');
 
 /**
  * 
@@ -434,70 +432,6 @@ async function CreateTables(knex) {
 
     logger.info(`Successfully checked for table changes in ${Date.now() - start}ms`);
 
-    await MigrateVersion(knex);
-}
-
-/**
- * 
- * @param {Knex} knex 
- */
-async function MigrateVersion(knex) {
-    let current = await knex("system_info").where({key: "version"}).limit(1);
-    if (!current[0]) {
-        await knex("system_info").insert({key: "version", value: VERSION_STRING});
-        return;
-    }
-
-    if (current[0].value == VERSION_STRING) {
-        logger.info("Database is up to date");
-        return;
-    }
-    
-    logger.info(`Checking migration from version ${current[0].value} > ${VERSION_STRING}`);
-
-
-    switch (current[0].value) {
-        case "SQL-0.2":
-            logger.info("Migration from SQL-0.2");
-            await knex.schema.alterTable("assets", (table) => {
-                table.string("resource_id").index();
-            })
-            await knex.schema.alterTable("batches", (table) => {
-                table.boolean("is_resource_batch").defaultTo(false).index();
-            })
-            break;
-        case "SQL-0.3":
-            logger.info("Migration from SQL-0.3");
-            await knex.schema.alterTable("comments", (table) => {
-                table.dropColumn("content");
-            })
-            await knex.schema.alterTable("comments", (table) => {
-                table.binary("content");
-            })
-            break;
-        case "SQL-0.6":
-            logger.info("Migration from SQL-0.6");
-            await knex.schema.alterTable("games", (table) => {
-                table.dropColumn("description");
-            })
-            await knex.schema.alterTable("games", (table) => {
-                table.binary("description");
-            })
-            break;
-        case "SQL-0.13":
-            logger.info("Migration from SQL-0.13");
-            await knex.schema.alterTable("video_infos", (table) => {
-                table.integer("duration").unsigned().defaultTo(0);
-            })
-            await MigrationHelpers.CalculateVideoDurations(knex);
-            break;
-        default:
-            logger.info(`No migration instructions found`)
-            break;
-    }
-
-    logger.info("Migration successful");
-    await knex("system_info").where({key: "version"}).update({value: VERSION_STRING});
 }
 
 module.exports = { CreateTables };
