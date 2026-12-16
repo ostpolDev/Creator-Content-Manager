@@ -109,6 +109,9 @@ watch(() => router.currentRoute.value.params.id, (newId) => {
                             <p>{{ res.asset.legal_information }}</p>
                         </Panel>
                         <AssetLicenseInfo :asset="res.asset" :license-types="res.licenseTypes" />
+                        <RouterLink :to="`/assets/view/${encodeURIComponent(res.asset.id)}`" v-if="res.asset" class="text-xs text-gray-500 mt-4 block w-fit">
+                            {{ res.asset.id }}
+                        </RouterLink>
                     </TabPanel>
                     <TabPanel :value="2" class="p-2">
                         <Comments :target="`B:${res.batch.id}`" />
