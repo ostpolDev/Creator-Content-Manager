@@ -93,7 +93,8 @@ watch(isShown, (val) => {
                 <Skeleton height="1rem" v-if="isLoading" />
                 <p class="font-bold" v-else><RouterLink :to="`/assets/view/${encodeURIComponent(asset.id)}`">{{ asset.name }}</RouterLink></p>
                 <Skeleton height="0.75rem" class="mt-1" v-if="isLoading" />
-                <p class="text-xs" v-else><span style="text-transform: capitalize;">{{ asset.type }}</span> asset uploaded by <RouterLink :to="`/users/view/${encodeURIComponent(asset.author_username)}`">{{ asset.author_display_name }}</RouterLink></p>
+                <p class="text-xs" v-else-if="asset.batch_type != 'album'"><span style="text-transform: capitalize;">{{ asset.type }}</span> asset uploaded by <RouterLink :to="`/users/view/${encodeURIComponent(asset.author_username)}`">{{ asset.author_display_name }}</RouterLink></p>
+                <p class="text-xs" v-else><RouterLink :to="`/assets/batches/view/${encodeURIComponent(asset.batch_id)}`">{{ asset.batch_name }}</RouterLink> uploaded by <RouterLink :to="`/users/view/${encodeURIComponent(asset.author_username)}`">{{ asset.author_display_name }}</RouterLink></p>
                 <div class="mt-2 flex gap-4 items-center">
                     <span>{{ formatTime(asset.progress) }}</span>
                     <Slider v-model="asset.progress" :min="0" :max="asset.duration" @change="sliderInput" @slideend="slideEnded" />
