@@ -6,6 +6,7 @@ import Comments from '@/components/Comments.vue';
 import { openPlaylistModal } from '@/modules/helpers';
 import modifyQueryParameter from '@/modules/routerHelpers';
 import api from '@/services/api';
+import { useConfirm } from 'primevue/useconfirm';
 import { ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 
@@ -13,6 +14,7 @@ const res = ref({});
 const isLoading = ref(true);
 
 const router = useRouter();
+const confirm = useConfirm();
 
 const baseBreadcrumb = [
     { icon: "home", url: "/" },
@@ -46,6 +48,41 @@ const loadBatch = async (id) => {
     } finally {
         isLoading.value = false;
     }
+}
+
+const deleteBatch = () => {
+    confirm.require({
+        message: "Deleting a batch cannot be undone and will delete all the files and data associated with it. Are you sure you want to proceed?",
+        header: "Are you sure?",
+        rejectProps: {
+            label: "Cancel",
+            severity: "secondary",
+            outlined: true
+        },
+        acceptProps: {
+            label: "Delete",
+            severity: "danger",
+        },
+        accept: async () => {
+            if (!res.value.batch.id) {
+                window?.$emitter?.emit('toast', { severity: "error", msg: "No batch id was found!" });
+                return;
+            }
+            isLoading.value = true;
+            try {
+
+                await api.post("/api/batches/delete", {
+                    batch: res.value.batch.id
+                })
+
+                router.push({ name: "Batches" });
+            } catch (e) {
+                window?.$emitter?.emit('toast', { error: e });
+            } finally {
+                isLoading.value = false;
+            }
+        }
+    })
 }
 
 watch(() => router.currentRoute.value.params.id, (newId) => {
@@ -130,7 +167,7 @@ watch(() => router.currentRoute.value.params.id, (newId) => {
                 <Button icon-only v-tooltip="'Add to playlist'" rounded outlined severity="secondary" @click="openPlaylistModal(res.batch.id, 'batch')">
                     <span class="material-symbols-outlined">playlist_add</span>
                 </Button>
-                <Button icon-only v-tooltip="'Delete'" rounded outlined severity="danger" v-if="res.isAuthor">
+                <Button icon-only v-tooltip="'Delete'" rounded outlined severity="danger" v-if="res.isAuthor" @click="deleteBatch()">
                     <span class="material-symbols-outlined">delete</span>
                 </Button>
             </div>

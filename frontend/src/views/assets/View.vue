@@ -153,7 +153,7 @@ const deleteAsset = () => {
             isLoading.value = true;
             try {
 
-                const r = await api.post("/api/assets/delete", {
+                await api.post("/api/assets/delete", {
                     asset: res.value.asset.id
                 })
 
