@@ -21,7 +21,7 @@ const baseBreadcrumb = [
     { icon: "description", url: "/assets", label: "Assets" },
     { icon: "folder", url: "/assets/batches", label: "Batches" },
 ];
-
+const home = ref(null);
 const breadcrumb = ref([...baseBreadcrumb])
 
 const TABS = ["assets", "description", "comments"];
