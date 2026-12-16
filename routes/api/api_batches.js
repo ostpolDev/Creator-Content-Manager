@@ -10,7 +10,8 @@ const { ZipArchive } = require('archiver');
 const { randomUUID } = require('crypto');
 const logger = require('../../modules/logger');
 
-const TYPES = ["batch", "single", "album"]
+const BATCH_TYPES = ["batch", "album"];
+const TYPES = [...BATCH_TYPES, "single"]
 
 router.get("/list", async (req, res, next) => {
     try {
@@ -340,7 +341,7 @@ router.get("/fullinfo/:id", async (req, res, next) => {
         return newCommentCount[0].CNT;
     })
 
-    return res.status(200).json({ success: true, batch: batch[0], asset: assetInBatch[0], isAuthor: assetInBatch[0].author_id == req.user.id, licenseTypes, commentCount });
+    return res.status(200).json({ success: true, batch: batch[0], asset: assetInBatch[0], isAuthor: assetInBatch[0].author_id == req.user.id, licenseTypes, commentCount, batchTypes: BATCH_TYPES });
 })
 
 router.get("/download/:id", async (req, res, next) => {

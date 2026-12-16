@@ -1,9 +1,10 @@
 <script setup>
 import AssetLicenseInfo from '@/components/assets/AssetLicenseInfo.vue';
 import AssetList from '@/components/assets/AssetList.vue';
+import BatchEditDialog from '@/components/batches/BatchEditDialog.vue';
 import BatchInfoPanel from '@/components/batches/BatchInfoPanel.vue';
 import Comments from '@/components/Comments.vue';
-import { openPlaylistModal } from '@/modules/helpers';
+import { openPlaylistModal, titleCase } from '@/modules/helpers';
 import modifyQueryParameter from '@/modules/routerHelpers';
 import api from '@/services/api';
 import { useConfirm } from 'primevue/useconfirm';
@@ -23,6 +24,7 @@ const baseBreadcrumb = [
 ];
 const home = ref(null);
 const breadcrumb = ref([...baseBreadcrumb])
+const showEdit = ref(false);
 
 const TABS = ["assets", "description", "comments"];
 
@@ -36,6 +38,13 @@ const loadBatch = async (id) => {
 
         const response = await api.get(`/api/batches/fullinfo/${encodeURIComponent(id)}`);
         res.value = response.data;
+
+        if (res.value.batchTypes) {
+            res.value.batchTypes = res.value.batchTypes.map(x => ({
+                label: titleCase(x),
+                value: x
+            }))
+        }
 
         breadcrumb.value.push({
             icon: "folder", 
@@ -92,6 +101,8 @@ watch(() => router.currentRoute.value.params.id, (newId) => {
 </script>
 
 <template>
+
+    <BatchEditDialog v-if="res.isAuthor" v-model:visible="showEdit" :batch="res.batch" :batch-types="res.batchTypes" />
 
     <Breadcrumb :home="home" :model="breadcrumb" class="mb-4">
         <template #item="{ item, icon, label }">
@@ -159,7 +170,7 @@ watch(() => router.currentRoute.value.params.id, (newId) => {
         </section>
         <aside>
             <div class="flex flex-wrap gap-2 mb-2 justify-between">
-                <Button icon-only v-tooltip="'Edit'" rounded outlined severity="secondary" v-if="res.isAuthor">
+                <Button icon-only v-tooltip="'Edit'" rounded outlined severity="secondary" v-if="res.isAuthor" @click="showEdit = !showEdit">
                     <span class="material-symbols-outlined">edit</span>
                 </Button>
                 <RouterIconButton v-tooltip="'Download'" :rounded="true" :outlined="true" severity="secondary" icon="download" :route="`/api/batches/download/${encodeURIComponent(res.batch.id)}`" :is-external="true" />
@@ -171,7 +182,7 @@ watch(() => router.currentRoute.value.params.id, (newId) => {
                     <span class="material-symbols-outlined">delete</span>
                 </Button>
             </div>
-            <img :src="`/api/batches/cover/${encodeURIComponent(res.batch.id)}`" :alt="`${res.batch.name} album cover`" class="block max-w-full aspect-square rounded-xs my-2" />
+            <img v-if="res.batch.type == 'album' && res.batch.image_url" :src="`/api/batches/cover/${encodeURIComponent(res.batch.id)}`" :alt="`${res.batch.name} album cover`" class="block max-w-full aspect-square rounded-xs my-2" />
             <BatchInfoPanel :info="res" header="Batch information" />
         </aside>
     </div>
