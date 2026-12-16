@@ -398,4 +398,27 @@ router.get("/download/:id", async (req, res, next) => {
     }
 })
 
+router.get("/info/:id", async (req, res, next) => {
+    const id = req.params.id;
+
+    try {
+
+        const batch = await knex("batches").where({"batches.id": id}).limit(1)
+            .innerJoin("users", "users.id", "=", "batches.added_by")
+            .select([
+                "batches.id", "batches.name", "batches.type", "batches.size", "batches.asset_count", "batches.created_at", "batches.updated_at",
+                "users.id as author_id", "users.username as author_username", "users.display_name as author_display_name"
+            ]);
+
+        if (!batch[0]) {
+            return res.status(404).json({ success: false, msg: "Batch not found" });
+        }
+
+        return res.status(200).json({ success: true, batch: batch[0] });
+
+    } catch (e) {
+        return next(e);
+    }
+})
+
 module.exports = router;

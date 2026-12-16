@@ -9,20 +9,22 @@ const isLoading = ref(false);
 const assetInfo = ref({});
 const playlists = ref([]);
 const search = ref("");
-const searchQuery = ref({ skip: 0, limit: 25, q: "", exclusive: false, asset: "" });
+const searchQuery = ref({ skip: 0, limit: 25, q: "", exclusive: false, asset: "", batch: "" });
 const reachedEnd = ref(false);
 
 const showNewPlaylist = ref(false);
 const newPlaylistName = ref("");
 
-const showModal = async (id) => {
+const showModal = async () => {
     isLoading.value = true;
     isShown.value = true;
 
     try {
 
-        const res = await api.get(`/api/assets/info/${encodeURIComponent(id)}?type=none`);
-        assetInfo.value = res.data.asset;
+        const id = searchQuery.value.asset || searchQuery.value.batch;
+        const url = `/api/${searchQuery.value.asset ? 'assets' : 'batches'}/info/${encodeURIComponent(id)}?type=none`;
+        const res = await api.get(url);
+        assetInfo.value = res.data.asset || res.data.batch;
 
     } catch (e) {
         window?.$emitter?.emit('toast', { error: e });
@@ -38,8 +40,6 @@ const performSearch = async (append) => {
 
         const params = toParams(searchQuery.value);
         const res = await api.get(`/api/assets/playlists/list?${params.toString()}`);
-
-        console.log(res);
         
         playlists.value = res.data.playlists;
         reachedEnd.value = res.data.reachedEnd;
@@ -53,14 +53,25 @@ const performSearch = async (append) => {
 }
 
 const modifyAsset = async (mode, playlist_id) => {
-    if (isLoading.value || !searchQuery.value.asset) return;
+    if (isLoading.value || (!searchQuery.value.asset && !searchQuery.value.batch)) return;
     isLoading.value = true;
 
     try {
 
+        const assets = [];
+        if (searchQuery.value.asset) {
+            assets.push(searchQuery.value.asset);
+        } else if (searchQuery.value.batch) {
+            const assetIds = await api.get(`/api/batches/all/${encodeURIComponent(searchQuery.value.batch)}`);
+            assets.push(...assetIds.data.assets)
+        } else {
+            console.error("Invalid operation. Neither batch nor asset id exist.");
+            return;
+        }
+
         await api.post("/api/assets/playlists/modifyAssets", {
             mode,
-            assets: searchQuery.value.asset,
+            assets,
             playlist: playlist_id
         })
 
@@ -105,10 +116,20 @@ watch(search, () => {
 onMounted(() => {
     window.$emitter.on("asset_playlist_dialogue", async (asset_id) => {
         searchQuery.value.asset = asset_id;
+        searchQuery.value.batch = "";
         searchQuery.value.skip = 0;
         searchQuery.value.q = "";
         search.value = "";
-        await showModal(asset_id);
+        await showModal();
+        await performSearch();
+    })
+    window.$emitter.on("batch_playlist_dialogue", async (asset_id) => {
+        searchQuery.value.asset = "";
+        searchQuery.value.batch = asset_id;
+        searchQuery.value.skip = 0;
+        searchQuery.value.q = "";
+        search.value = "";
+        await showModal();
         await performSearch();
     })
     window.$emitter.on("asset_playlist_dialogue_close", () => {
@@ -128,7 +149,8 @@ onMounted(() => {
     <Dialog v-model:visible="isShown" modal header="Add asset to playlist" :style="{maxWidth: '50rem', width: '100%'}">
         <Skeleton v-if="isLoading" height="16px" />
         <div v-else>
-            <p>Select a playlist to add "<strong>{{ assetInfo.name }}</strong>" to.</p>
+            <p v-if="searchQuery.asset">Select a playlist to add "<strong>{{ assetInfo.name }}</strong>" to.</p>
+            <p v-else>Select a playlist to add <span :title="assetInfo.asset_count">{{ assetInfo.asset_count.toLocaleString() }}</span> asset{{ assetInfo.asset_count != 1 ? 's' : '' }} from "<strong>{{ assetInfo.name }}</strong>" to.</p>
         </div>
 
         <div class="flex gap-2 items-center justify-end">
