@@ -1,4 +1,5 @@
 <script setup>
+import BatchList from '@/components/batches/BatchList.vue';
 import api from '@/services/api';
 import { onMounted, ref } from 'vue';
 
@@ -30,5 +31,7 @@ onMounted(() => {
         <p>Every time assets get uploaded a batch is created which stores more information about the collection of assets.</p>
         <p>Batches may store images or artist names as well as unique names.</p>
     </Message>
+
+    <BatchList />
 
 </template>

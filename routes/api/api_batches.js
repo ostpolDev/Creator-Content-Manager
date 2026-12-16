@@ -278,4 +278,29 @@ router.get("/stats", async (req, res, next) => {
     }
 })
 
+router.post("/rename", async (req, res, next) => {
+    let batch = req.body.batch;
+    let name = req.body.name;
+    if (!batch) {
+        return res.status(400).json({success: false, msg: "Batch not found"});
+    }
+    if (!name || name.length >= 255) {
+        return res.status(400).json({success: false, msg: "Invalid name"});
+    }
+    try {
+        let accessCheck = await knex("batches").where({id: batch, added_by: req.user.id}).limit(1).select("id");
+        if (!accessCheck[0]) {
+            return res.status(403).json({success: false, msg: "Access denied"});
+        }
+
+        let updated = await knex("batches").where({id: accessCheck[0].id}).limit(1).update({name, updated_at: new Date()}, "name");
+        if (!updated[0]) {
+            return res.status(500).json({success: false, msg: "Nothing changed"});
+        }
+        return res.status(200).json({success: true, name: updated[0].name});
+    } catch (e) {
+        return next(e);
+    }
+})
+
 module.exports = router;

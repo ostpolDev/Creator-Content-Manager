@@ -1,0 +1,149 @@
+<script setup>
+import { toParams } from '@/modules/helpers';
+import api from '@/services/api';
+import { onMounted, ref, watch } from 'vue';
+import DateTimeString from '../DateTimeString.vue';
+
+const batches = ref([]);
+const isLoading = ref(true);
+const searchQuery = ref({skip: 0, limit: 25, single: false, q: ""});
+const search = ref("");
+const reachedEnd = ref(false);
+const editingRows = ref([]);
+
+const performSearch = async (append) => {
+    isLoading.value = true;
+    reachedEnd.value = false;
+
+    try {
+
+        const searchParms = toParams(searchQuery.value);
+        const res = await api.get(`/api/batches/list?${searchParms.toString()}`);
+
+        if (append) {
+            batches.value.push(...res.data.items);
+        } else {
+            batches.value = res.data.items;
+        }
+
+        reachedEnd.value = res.data.reachedEnd;
+        searchQuery.value.skip = batches.value.length;
+
+    } catch (e) {
+        window?.$emitter?.emit('toast', { error: e });
+    } finally {
+        isLoading.value = false;
+    }
+}
+
+const onRowEditSave = async (e) => {
+    if (!e.newData || !e.newData.id) {
+        console.error("No id!");
+        return;
+    }
+
+    const index = batches.value.findIndex(x => x.id == e.newData.id);
+    if (index == -1) {
+        console.error(`Row not found: ${index} ${e.newData.id}`);
+        return;
+    }
+
+    isLoading.value = true;
+
+    try {
+
+        const res = await api.post('/api/batches/rename', {
+            batch: e.newData.id,
+            name: e.newData.name
+        });
+
+        if (!res.data.success) return;
+
+        batches.value[index].name = res.data.name;
+
+    } catch (e) {
+        window?.$emitter?.emit('toast', { error: e });
+    } finally {
+        isLoading.value = false;
+    }
+}
+
+let searchTimeout;
+
+watch(search, () => {
+    clearTimeout(searchTimeout);
+    searchTimeout = setTimeout(() => {
+        searchQuery.value.skip = 0;
+        searchQuery.value.q = search.value;
+        performSearch();
+    }, 500);
+})
+
+onMounted(() => {
+    performSearch();
+})
+
+</script>
+
+<template>
+    <div class="mt-3 flex justify-end gap-2">
+        <IconField>
+            <InputIcon>
+                <span class="material-symbols-outlined">search</span>
+            </InputIcon>
+            <InputText v-model="search" size="small" placeholder="Search..."/>
+            <InputIcon class="cursor-pointer" @click="search = ''">
+                <span class="material-symbols-outlined">close</span>
+            </InputIcon>
+        </IconField>
+        <Button severity="secondary" icon-only size="small" @click="performSearch()">
+            <span class="material-symbols-outlined">refresh</span>
+        </Button>
+    </div>
+    <DataTable :value="batches" class="my-4" :loading="isLoading" lazy data-key="id" edit-mode="row"
+        @row-edit-save="onRowEditSave" v-model:editingRows="editingRows">
+
+        <Column header="Name">
+            <template #body="column">
+                <RouterLink :to="`/assets/batches/view/${encodeURIComponent(column.data.id)}`">
+                    {{ column.data.name }}
+                </RouterLink>
+            </template>
+            <template #editor="{ data }">
+                <InputText v-model="data.name" autofocus fluid size="small" v-if="data.is_author" />
+                <span v-else>{{ data.name }}</span>
+            </template>
+        </Column>
+        <Column header="Uploaded by">
+            <template #body="column">
+                <RouterLink :to="`/users/view/${encodeURIComponent(column.data.author_username)}`">
+                    {{ column.data.author_display_name }}
+                </RouterLink>
+            </template>
+        </Column>
+        <Column header="Uploaded at">
+            <template #body="column">
+                <DateTimeString :date="column.data.created_at" />
+            </template>
+        </Column>
+        <Column header="Assets">
+            <template #body="column">
+                <span :title="column.data.assets">{{ (column.data.assets || 0).toLocaleString() }}</span>
+            </template>
+        </Column>
+        <Column :rowEditor="true" bodyStyle="text-align:center"></Column>
+
+        <template #footer>
+            <Button severity="secondary" :disabled="isLoading" @click="performSearch(true)" v-if="!reachedEnd">
+                <span class="material-symbols-outlined animate-spin" v-if="isLoading">progress_activity</span>
+                <span class="material-symbols-outlined" v-else>cached</span>
+                {{ isLoading ? 'Loading...' : 'Load more' }}
+            </Button>
+            <span v-else class="text-gray-400 text-xs">End reached</span>
+        </template>
+
+        <template #empty>
+            <p>No batches found for your current filters</p>
+        </template>
+    </DataTable>
+</template>
