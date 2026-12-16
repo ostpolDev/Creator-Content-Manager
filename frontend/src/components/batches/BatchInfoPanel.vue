@@ -44,6 +44,10 @@ const { info, header } = defineProps({
             <strong>Total size</strong>
             <span :title="`${info.batch.size} B`">{{ bytesToSize(info.batch.size) }}</span>
         </p>
+        <p v-if="info.batch.asset_count > 1">
+            <strong>Average size</strong>
+            <span :title="`${Math.floor(info.batch.size / info.batch.asset_count)} B`">{{ bytesToSize(Math.floor(info.batch.size / info.batch.asset_count)) }}</span>
+        </p>
         <p>
             <strong>Type</strong>
             <span style="text-transform: capitalize;">{{ info.batch.type }}</span>
