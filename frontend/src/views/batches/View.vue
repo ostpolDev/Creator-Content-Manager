@@ -171,6 +171,7 @@ watch(() => router.currentRoute.value.params.id, (newId) => {
                     <span class="material-symbols-outlined">delete</span>
                 </Button>
             </div>
+            <img :src="`/api/batches/cover/${encodeURIComponent(res.batch.id)}`" :alt="`${res.batch.name} album cover`" class="block max-w-full aspect-square rounded-xs my-2" />
             <BatchInfoPanel :info="res" header="Batch information" />
         </aside>
     </div>
