@@ -7,8 +7,8 @@ import { onMounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import DateTimeString from '../DateTimeString.vue';
 
-const { searchParam, sortField, sortOrder, hasLoadMore, limit, filterable, sortable, searchable, userid, autofocusSearch, reference } = defineProps([
-    'searchParam', 'sortField', 'sortOrder', 'hasLoadMore', 'limit', 'filterable', 'sortable', 'searchable', 'userid', 'autofocusSearch', 'reference'
+const { searchParam, sortField, sortOrder, hasLoadMore, limit, filterable, sortable, searchable, userid, autofocusSearch, reference, batch } = defineProps([
+    'searchParam', 'sortField', 'sortOrder', 'hasLoadMore', 'limit', 'filterable', 'sortable', 'searchable', 'userid', 'autofocusSearch', 'reference', 'batch'
 ]);
 
 const router = useRouter();
@@ -24,7 +24,8 @@ const searchQuery = ref({
     sortField: sortField || "created_at",
     sortOrder: sortOrder || -1,
     type: "",
-    reference: reference || ""
+    reference: reference || "",
+    batch: batch || ""
 })
 const reachedEnd = ref(false);
 const editingRows = ref([]);
@@ -94,7 +95,8 @@ const performSearch = async (append) => {
         sort: searchQuery.value.sortField,
         order: searchQuery.value.sortOrder,
         type: searchQuery.value.type,
-        reference: searchQuery.value.reference || ""
+        reference: searchQuery.value.reference || "",
+        batch: searchQuery.value.batch || ""
     });
 
     if (userid) {

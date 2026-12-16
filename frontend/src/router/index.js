@@ -24,11 +24,11 @@ const router = createRouter({
             name: "Batches",
             component: () => import("@/views/batches/Index.vue")
         },
-        // {
-        //     path: "/assets/view/:id",
-        //     name: "View asset",
-        //     component: () => import("@/views/assets/View.vue")
-        // },
+        {
+            path: "/assets/batches/view/:id",
+            name: "View batch",
+            component: () => import("@/views/batches/View.vue")
+        },
 
         {
             path: "/login",

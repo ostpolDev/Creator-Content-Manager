@@ -1,5 +1,6 @@
 <script setup>
 import AssetInfoPanel from '@/components/assets/AssetInfoPanel.vue';
+import AssetLicenseInfo from '@/components/assets/AssetLicenseInfo.vue';
 import AssetNotes from '@/components/assets/AssetNotes.vue';
 import AssetPlaylists from '@/components/assets/AssetPlaylists.vue';
 import AssetReferences from '@/components/assets/AssetReferences.vue';
@@ -136,11 +137,6 @@ watch(() => route.params.id, () => {
 </script>
 
 <template>
-    <div v-if="isLoading || !res">
-        <Skeleton height="24px" class="mb-2" />
-        <Skeleton />
-    </div>
-
     <Breadcrumb :home="home" :model="breadcrumb" class="mb-4">
         <template #item="{ item, icon, label }">
             <span v-if="item.current" class="p-breadcrumb-item-link cursor-pointer">{{ label }}</span>
@@ -154,7 +150,12 @@ watch(() => route.params.id, () => {
         </template>
     </Breadcrumb>
 
-    <section v-if="!isLoading && res" class="wrapper">
+    <div v-if="isLoading || !res">
+        <Skeleton height="24px" class="mb-2" />
+        <Skeleton />
+    </div>
+
+    <section v-else class="wrapper">
         <section>
             <h1 class="text-2xl">{{ res.asset.name }}</h1>
             <p class="text-xs" style="text-transform: capitalize;">{{ res.asset.type }}</p>
@@ -190,18 +191,7 @@ watch(() => route.params.id, () => {
                 <p>{{ res.asset.legal_information }}</p>
             </Panel>
 
-            <Panel v-if="res.asset.license && res.asset.license != 'None'" header="License information" class="mt-4">
-                <div class="licenseLayout">
-                    <img :src="res.licenseTypes[res.asset.license].icon" :alt="res.asset.license">
-                    <div>
-                        <p class="mb-1"><strong>{{ res.asset.license }}</strong></p>
-                        <p>{{ res.licenseTypes[res.asset.license].msg || "" }}</p>
-                        <p v-if="res.licenseTypes[res.asset.license].url">
-                            <a :href="res.licenseTypes[res.asset.license].url" target="_BLANK" class="underline">Learn more</a>
-                        </p>
-                    </div>
-                </div>
-            </Panel>
+            <AssetLicenseInfo :asset="res.asset" :license-types="res.licenseTypes" />
 
             <Tabs lazy :value="currentTab" class="mt-4" @update:value="(e) => modifyQueryParameter(router, 'tab', TABS[e])">
                 <TabList>
@@ -288,13 +278,6 @@ img.assetImage {
     height: 100%;
     display: block;
     margin-inline: auto;
-}
-
-.licenseLayout {
-    display: grid;
-    grid-template-columns: auto 1fr;
-    gap: 15px;
-    align-items: center;
 }
 
 iframe {

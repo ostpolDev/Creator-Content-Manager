@@ -1,0 +1,123 @@
+<script setup>
+import AssetLicenseInfo from '@/components/assets/AssetLicenseInfo.vue';
+import AssetList from '@/components/assets/AssetList.vue';
+import Comments from '@/components/Comments.vue';
+import modifyQueryParameter from '@/modules/routerHelpers';
+import api from '@/services/api';
+import { ref, watch } from 'vue';
+import { useRouter } from 'vue-router';
+
+const res = ref({});
+const isLoading = ref(true);
+
+const router = useRouter();
+
+const baseBreadcrumb = [
+    { icon: "home", url: "/" },
+    { icon: "description", url: "/assets", label: "Assets" },
+    { icon: "folder", url: "/assets/batches", label: "Batches" },
+];
+
+const breadcrumb = ref([...baseBreadcrumb])
+
+const TABS = ["assets", "description", "comments"];
+
+const currentTabQuery = router.currentRoute.value.query.tab;
+const currentTab = ref(currentTabQuery ? Math.max(0, TABS.indexOf(currentTabQuery)) : 0);
+
+const loadBatch = async (id) => {
+    isLoading.value = true;
+
+    try {
+
+        const response = await api.get(`/api/batches/fullinfo/${encodeURIComponent(id)}`);
+        res.value = response.data;
+
+        breadcrumb.value.push({
+            icon: "folder", 
+            label: res.value.batch.name,
+            url: "#"
+        });
+
+    } catch (e) {
+        window?.$emitter?.emit('toast', { error: e });
+    } finally {
+        isLoading.value = false;
+    }
+}
+
+watch(() => router.currentRoute.value.params.id, (newId) => {
+    loadBatch(newId);
+}, { immediate: true })
+
+</script>
+
+<template>
+
+    <Breadcrumb :home="home" :model="breadcrumb" class="mb-4">
+        <template #item="{ item, icon, label }">
+            <span v-if="item.current" class="p-breadcrumb-item-link cursor-pointer">{{ label }}</span>
+            <RouterLink v-else-if="icon && !label" class="p-breadcrumb-item-link cursor-pointer" :to="item.url">
+                <span class="material-symbols-outlined">{{ icon }}</span>
+            </RouterLink>
+            <RouterLink v-else class="p-breadcrumb-item-link cursor-pointer" :to="item.url">
+                <span class="material-symbols-outlined" v-if="icon">{{ icon }}</span>
+                {{ label }}
+            </RouterLink>
+        </template>
+    </Breadcrumb>
+
+    <div v-if="isLoading || !res">
+        <Skeleton height="24px" class="mb-2" />
+        <Skeleton />
+    </div>
+
+    <section v-else>
+        <h1 class="text-2xl">{{ res.batch.name }}</h1>
+        <p class="text-xs"><span style="text-transform: capitalize;">{{ res.batch.type }}</span> with {{ (res.batch.asset_count || 0).toLocaleString() }} assets</p>
+
+        <div class="flex items-center gap-1 my-4" v-if="res.asset && res.asset.tags">
+            <span class="material-symbols-outlined">tag</span>
+            <Tag severity="secondary" v-for="tag in res.asset.tags.split(',').map(x => x.trim())">
+                <RouterLink :to="`/assets/batches?q=${encodeURIComponent(tag)}#asset-search`">{{ tag }}</RouterLink>
+            </Tag>
+        </div>
+
+        <Tabs lazy :value="currentTab" class="mt-4" @update:value="(e) => modifyQueryParameter(router, 'tab', TABS[e])">
+            <TabList>
+                <Tab :value="0" class="flex items-center">
+                    <span class="material-symbols-outlined">description</span> Assets ({{ res.batch.asset_count.toLocaleString() }})
+                </Tab>
+                <Tab :value="1" class="flex items-center">
+                    <span class="material-symbols-outlined">description</span> Description
+                </Tab>
+                <Tab :value="2" class="flex items-center">
+                    <span class="material-symbols-outlined">comment</span> Comments
+                </Tab>
+            </TabList>
+            <TabPanels unstyled>
+                <TabPanel :value="0" class="p-2">
+                    <AssetList :has-load-more="true" :limit="50" :filterable="true" :sortable="true" :searchable="true" :batch="res.batch.id" />
+                </TabPanel>
+                <TabPanel :value="1" class="p-2">
+                    <pre class="mt-1" v-if="res.asset.rendered_description" v-html="res.asset.rendered_description" />
+                    <p class="text-gray-500 mt-1" v-else>No description</p>
+                    <Panel header="Legal information" class="mt-4" v-if="res.asset.legal_information">
+                        <p>{{ res.asset.legal_information }}</p>
+                    </Panel>
+                    <AssetLicenseInfo :asset="res.asset" :license-types="res.licenseTypes" />
+                </TabPanel>
+                <TabPanel :value="2" class="p-2">
+                    <Comments :target="`B:${res.batch.id}`" />
+                </TabPanel>
+            </TabPanels>
+        </Tabs>
+
+    </section>
+</template>
+
+<style scoped>
+pre {
+    white-space: wrap;
+}
+</style>

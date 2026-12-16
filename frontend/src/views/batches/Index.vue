@@ -3,6 +3,8 @@ import BatchList from '@/components/batches/BatchList.vue';
 import api from '@/services/api';
 import { onMounted, ref } from 'vue';
 
+// TODO: Make search query work over URL
+
 const batchStats = ref({ count: 0, size: 0, success: false });
 
 const loadBatchStats = async () => {

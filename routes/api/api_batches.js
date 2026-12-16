@@ -4,6 +4,8 @@ const path = require('path');
 const paths = require('../../modules/paths');
 const fs = require('fs');
 const { GetCachedNumber } = require('../../modules/numberCache');
+const { licenseTypes, ParseLegalText } = require('../../modules/assetHelpers');
+const { UnzipString } = require('../../modules/textHelpers');
 
 const TYPES = ["batch", "single", "album"]
 
@@ -301,6 +303,41 @@ router.post("/rename", async (req, res, next) => {
     } catch (e) {
         return next(e);
     }
+})
+
+router.get("/fullinfo/:id", async (req, res, next) => {
+    let batch = await knex("batches").where({id: req.params.id}).limit(1);
+
+    if (!batch[0]) {
+        return next();
+    }
+
+    let select = [
+        "assets.id", "assets.name", "assets.added_by", "asset_infos.legal_information", "asset_infos.compression", "assets.tags", "asset_infos.license",
+        "users.id as author_id", "users.username as author_username", "users.display_name as author_display_name", "users.profile_image_url as author_image",
+        "asset_infos.legal_information", "asset_infos.rendered_description", "asset_infos.compression"
+    ]
+
+    let assetInBatch = await knex("assets").where({batch: batch[0].id})
+    .innerJoin("users", "users.id", "=", "assets.added_by")
+    .innerJoin("asset_infos", "asset_infos.id", "=", "assets.id")
+    .limit(1).select(select)
+
+    if (assetInBatch[0]) {
+        if (assetInBatch[0].legal_information) {
+            assetInBatch[0].legal_information = ParseLegalText(await UnzipString(assetInBatch[0].legal_information, assetInBatch[0].compression), assetInBatch[0]);
+        }
+        if (assetInBatch[0].rendered_description) {
+            assetInBatch[0].rendered_description = await UnzipString(assetInBatch[0].rendered_description, assetInBatch[0].compression);
+        }
+    }
+
+    let commentCount = await GetCachedNumber(`B:${batch[0].id}-comment_count`, async () => {
+        let newCommentCount = await knex("comments").where({target: `B:${batch[0].id}`}).count("id as CNT");
+        return newCommentCount[0].CNT;
+    })
+
+    return res.status(200).json({ success: true, batch: batch[0], asset: assetInBatch[0], isAuthor: assetInBatch[0].author_id == req.user.id, licenseTypes, commentCount });
 })
 
 module.exports = router;
