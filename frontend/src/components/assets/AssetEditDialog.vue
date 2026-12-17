@@ -1,4 +1,5 @@
 <script setup>
+import api from '@/services/api';
 import { computed, onMounted, ref, toRaw, watch } from 'vue';
 
 
@@ -17,16 +18,66 @@ const submitDisabled = computed(() => isLoading.value || !assetData.value.name);
 const licenseTypeArray = ref([]);
 
 const initializeAsset = () => {
+    initLicenseTypes();
+
     assetData.value = cloneData(asset.value);
     assetType.value = assetTypes.find(x => x.value == asset.value.type);
     if (assetData.value.tags) {
         assetData.value.tags = assetData.value.tags.split(",").map(x => x.trim());
     }
-    assetLicense.value = licenseTypeArray.value.find(x => x.value == assetData.value.license || "None")
+    assetLicense.value = licenseTypeArray.value.find(x => x.value == (assetData.value.license || "None"))
+    
 }
 
 const save = async () => {
+    isLoading.value = true;
 
+    try {
+
+        await api.post("/api/assets/edit", {
+            asset: assetData.value.id,
+            name: assetData.value.name,
+            description: assetData.value.description,
+            legal: assetData.value.legalInfo,
+            assetType: assetType.value.value,
+            tags: assetData.value.tags?.join(",") || '',
+            source: assetData.value.source,
+            price: assetData.value.price,
+            licenseType: assetLicense.value.value,
+            support_youtube: assetData.value.videos,
+            support_twitch: assetData.value.streams,
+            nsfw: assetData.value.nsfw
+        })
+
+        assetData.value.tags = assetData.value.tags?.join(",") || '';
+        assetData.value.type = assetType.value.value;
+        assetData.value.license = assetLicense.value.value;
+
+        console.log(assetData.value.licenseType);
+        
+
+        asset.value = {
+            ...toRaw(asset.value),
+            ...toRaw(assetData.value)
+        }
+
+        isShown.value = false;
+
+    } catch (e) {
+        window?.$emitter?.emit('toast', { error: e });
+    } finally {
+        isLoading.value = false;
+    }
+}
+
+const initLicenseTypes = () => {
+    if (!licenseTypeArray.value || licenseTypeArray.value.length == 0) {
+        licenseTypeArray.value = Object.keys(licenseTypes).map(x => ({
+            label: x,
+            value: x,
+            help: licenseTypes[x].msg
+        }));
+    }
 }
 
 watch(asset, () => {
@@ -40,11 +91,7 @@ watch(isShown, (val) => {
 })
 
 onMounted(() => {
-    licenseTypeArray.value = Object.keys(licenseTypes).map(x => ({
-        label: x,
-        value: x,
-        help: licenseTypes[x].msg
-    }));
+    initLicenseTypes();
 })
 
 </script>
