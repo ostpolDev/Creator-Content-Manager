@@ -46,6 +46,8 @@ const TABS = ["videos", "comments", "references", "playlists", "notes"];
 const currentTabQuery = router.currentRoute.value.query.tab;
 const currentTab = ref(currentTabQuery ? Math.max(0, TABS.indexOf(currentTabQuery)) : 0);
 
+const numberFormatter = new Intl.NumberFormat(navigator?.language || "en-US", { style: "currency", currency: "EUR" });
+
 const loadAsset = async (id) => {
     isLoading.value = true;
     breadcrumb.value = [...baseBreadcrumb];
@@ -185,7 +187,7 @@ watch(() => route.params.id, () => {
 
 <template>
 
-    <AssetEditDialog v-model:asset="res.asset" v-model:visible="isEditShown" :asset-types="assetTypes" />
+    <AssetEditDialog v-if="!isLoading && res" v-model:asset="res.asset" v-model:visible="isEditShown" :asset-types="assetTypes" :license-types="res.licenseTypes" />
 
     <Breadcrumb :home="home" :model="breadcrumb" class="mb-4">
         <template #item="{ item, icon, label }">
@@ -227,7 +229,7 @@ watch(() => route.params.id, () => {
 
             <pre class="my-4" v-if="res.asset.rendered_description" v-html="res.asset.rendered_description" />
 
-            <div class="flex items-center gap-1" v-if="res.asset.tags || res.asset.videos || res.asset.streams || res.asset.nsfw">
+            <div class="flex items-center gap-1" v-if="res.asset.tags || res.asset.videos || res.asset.streams || res.asset.nsfw || res.asset.price">
                 <span class="material-symbols-outlined">tag</span>
                 <Tag v-if="res.asset.tags" severity="secondary" v-for="tag in res.asset.tags.split(',').map(x => x.trim())">
                     <RouterLink :to="`/assets?q=${encodeURIComponent(tag)}#asset-search`">{{ tag }}</RouterLink>
@@ -235,6 +237,7 @@ watch(() => route.params.id, () => {
                 <Tag severity="secondary" v-if="res.asset.videos">Allowed on YouTube</Tag>
                 <Tag severity="secondary" v-if="res.asset.streams">Allowed on Twitch</Tag>
                 <Tag severity="danger" v-if="res.asset.nsfw">NSFW</Tag>
+                <Tag severity="warn" v-if="res.asset.price" :title="res.asset.price" v-tooltip="`This asset was payed for by ${res.asset.author_display_name}`">{{ numberFormatter.format(res.asset.price) }}</Tag>
             </div>
 
             <Panel header="Legal information" class="mt-4" v-if="res.asset.legal_information">

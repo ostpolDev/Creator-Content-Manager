@@ -24,12 +24,14 @@ const baseBreadcrumb = [
 ];
 const home = ref(null);
 const breadcrumb = ref([...baseBreadcrumb])
-const showEdit = ref(false);
 
 const TABS = ["assets", "description", "comments"];
 
 const currentTabQuery = router.currentRoute.value.query.tab;
+const currentFocusQuery = router.currentRoute.value.query.focus;
 const currentTab = ref(currentTabQuery ? Math.max(0, TABS.indexOf(currentTabQuery)) : 0);
+
+const showEdit = ref(currentFocusQuery == 'edit');
 
 const loadBatch = async (id) => {
     isLoading.value = true;
