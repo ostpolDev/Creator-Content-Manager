@@ -38,14 +38,14 @@ const save = async () => {
             asset: assetData.value.id,
             name: assetData.value.name,
             description: assetData.value.description,
-            legal: assetData.value.legalInfo,
+            legal: assetData.value.legal_information,
             assetType: assetType.value.value,
             tags: assetData.value.tags?.join(",") || '',
             source: assetData.value.source,
             price: assetData.value.price,
             licenseType: assetLicense.value.value,
-            support_youtube: assetData.value.videos,
-            support_twitch: assetData.value.streams,
+            support_youtube: assetData.value.videos.toString(),
+            support_twitch: assetData.value.streams.toString(),
             nsfw: assetData.value.nsfw
         })
 
@@ -118,8 +118,8 @@ onMounted(() => {
 
         <div class="flex flex-col gap-1.5 mx-auto w-full mt-4">
             <Label for="legal-input">Legal / rights information</Label>
-            <Textarea id="legal-input" v-model="assetData.legalInfo" placeholder="Asset legal information..." />
-            <small class="text-xs text-right">{{ assetData.legalInfo?.length || 0 }} / 2048</small>
+            <Textarea id="legal-input" v-model="assetData.legal_information" placeholder="Asset legal information..." />
+            <small class="text-xs text-right">{{ assetData.legal_information?.length || 0 }} / 2048</small>
         </div>
 
         <div class="flex flex-col gap-1.5 mx-auto w-full mt-4">
