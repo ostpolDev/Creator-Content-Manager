@@ -13,6 +13,7 @@ import api from '@/services/api';
 import { ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useConfirm } from "primevue/useconfirm";
+import AssetEditDialog from '@/components/assets/AssetEditDialog.vue';
 
 const router = useRouter();
 const route = useRoute();
@@ -35,6 +36,10 @@ const getURL = ref("");
 const fileContentState = ref("loading");
 const fileContent = ref(null);
 const fileContentType = ref("text");
+
+const assetTypes = ref([]);
+
+const isEditShown = ref(false);
 
 const TABS = ["videos", "comments", "references", "playlists", "notes"];
 
@@ -62,6 +67,11 @@ const loadAsset = async (id) => {
         )
 
         getURL.value = toURL(`api/assets/get/${encodeURIComponent(res.value.asset.id)}`);  
+
+        assetTypes.value = Object.keys(response.data.assetTypes).map(x => ({
+            label: response.data.assetTypes[x],
+            value: x
+        }))
 
         if (response.data.asset.type == "text") {
             loadFileContent();
@@ -174,6 +184,9 @@ watch(() => route.params.id, () => {
 </script>
 
 <template>
+
+    <AssetEditDialog v-model:asset="res.asset" v-model:visible="isEditShown" :asset-types="assetTypes" />
+
     <Breadcrumb :home="home" :model="breadcrumb" class="mb-4">
         <template #item="{ item, icon, label }">
             <span v-if="item.current" class="p-breadcrumb-item-link cursor-pointer">{{ label }}</span>
@@ -270,7 +283,7 @@ watch(() => route.params.id, () => {
         </section>
         <aside>
             <div class="flex flex-wrap gap-2 mb-2 justify-between">
-                <Button icon-only v-tooltip="'Edit'" rounded outlined severity="secondary" v-if="res.isAuthor">
+                <Button icon-only v-tooltip="'Edit'" rounded outlined severity="secondary" v-if="res.isAuthor" @click="isEditShown = !isEditShown">
                     <span class="material-symbols-outlined">edit</span>
                 </Button>
                 <RouterIconButton v-tooltip="'Download'" :rounded="true" :outlined="true" severity="secondary" icon="download" :route="`/api/assets/download/${encodeURIComponent(res.asset.id)}`" :is-external="true" />

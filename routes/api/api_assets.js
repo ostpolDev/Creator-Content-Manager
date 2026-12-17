@@ -818,7 +818,8 @@ router.get("/fullinfo/:id", async (req, res, next) => {
                 noteCount: noteCount[0].CNT,
                 playlistCount,
                 referenceCount
-            }
+            },
+            assetTypes: assetHelpers.assetTypeDescriptors
         })
 
     } catch (e) {
