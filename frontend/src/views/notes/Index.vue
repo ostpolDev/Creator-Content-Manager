@@ -13,6 +13,7 @@ const notes = ref([]);
 const reachedEnd = ref(false);
 const previewNote = ref(router.currentRoute.value.query.note || null);
 const searchQuery = ref({ limit: 50, skip: 0, q: router.currentRoute.value.query.q || "" });
+const editingRows = ref([]);
 
 const loadNoteCount = async () => {
     try {
@@ -49,6 +50,39 @@ const performSearch = async (append) => {
     }
 }
 
+const onRowEditSave = async (e) => {
+    if (!e.newData || !e.newData.id) {
+        console.error("No id!");
+        return;
+    }
+
+    const index = notes.value.findIndex(x => x.id == e.newData.id);
+    if (index == -1) {
+        console.error(`Row not found: ${index} ${e.newData.id}`);
+        return;
+    }
+
+    isLoading.value = true;
+
+    try {
+
+        const res = await api.post("/api/notes/rename", {
+            note: e.newData.id,
+            title: e.newData.title
+        });
+
+        if (!res.data.success) return;
+
+        notes.value[index].title = res.data.title;
+        notes.value[index].preview = res.data.preview;
+
+    } catch (e) {
+        window?.$emitter?.emit('toast', { error: e });
+    } finally {
+        isLoading.value = false;
+    }
+}
+
 onMounted(() => {
     loadNoteCount();
     performSearch();
@@ -67,10 +101,14 @@ watch(() => router.currentRoute.value.query.note, (val) => {
 
     <NoteDialog :note="previewNote" />
 
-    <DataTable :value="notes" :loading="isLoading" lazy table-style="min-width: 50rem" data-key="id" class="my-4">
+    <DataTable :value="notes" :loading="isLoading" lazy table-style="min-width: 50rem" data-key="id" class="my-4"
+        edit-mode="row" @row-edit-save="onRowEditSave" v-model:editingRows="editingRows">
         <Column header="Title">
             <template #body="column">
                 <a @click="previewNote = column.data.id" class="cursor-pointer">{{ column.data.title || column.data.preview }}</a>
+            </template>
+            <template #editor="{ data }">
+                <InputText v-model="data.title" autofocus fluid size="small" />
             </template>
         </Column>
         <Column header="Asset">
@@ -85,6 +123,7 @@ watch(() => router.currentRoute.value.query.note, (val) => {
                 <DateTimeString :date="column.data.created_at" />
             </template>
         </Column>
+        <Column :rowEditor="true" bodyStyle="text-align:center"></Column>
 
         <template #empty>
             <p>No notes found for this asset</p>

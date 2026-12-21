@@ -207,7 +207,7 @@ router.post("/rename", async (req, res, next) => {
             return res.status(404).json({ success: false, msg: "Note not found" });
         }
 
-        return res.status(200).json({ success: true, title: result[0].title || result[0].preview });
+        return res.status(200).json({ success: true, title: result[0].title, preview: result[0].preview });
 
     } catch (e) {
         return next(e);
