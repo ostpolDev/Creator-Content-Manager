@@ -34,6 +34,11 @@ const router = createRouter({
             name: "Notes",
             component: () => import("@/views/notes/Index.vue")
         },
+        {
+            path: "/users",
+            name: "Users",
+            component: () => import("@/views/users/Index.vue")
+        },
 
         {
             path: "/login",

@@ -139,11 +139,11 @@ watch(() => router.currentRoute.value.query.note, (val) => {
         <Column :rowEditor="true" bodyStyle="text-align:center"></Column>
 
         <template #empty>
-            <p>No notes found for this asset</p>
+            <p>No notes found</p>
         </template>
 
         <template #footer>
-            <Button severity="secondary" :disabled="isLoading" @click="loadMore" v-if="!reachedEnd">
+            <Button severity="secondary" :disabled="isLoading" @click="performSearch(true)" v-if="!reachedEnd">
                 <span class="material-symbols-outlined animate-spin" v-if="isLoading">progress_activity</span>
                 <span class="material-symbols-outlined" v-else>cached</span>
                 {{ isLoading ? 'Loading...' : 'Load more' }}

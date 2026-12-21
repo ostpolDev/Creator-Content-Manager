@@ -5,6 +5,7 @@ const { knex } = require('../../modules/database');
 const passport = require('passport');
 const validation = require('../../modules/validation');
 const logger = require('../../modules/logger');
+const { GetCachedNumber } = require('../../modules/numberCache');
 
 router.post("/register", validation.ensureNotAuthenticated, [
     body("username", "Username is required").notEmpty(),
@@ -72,6 +73,7 @@ router.get("/list", validation.ensureAuthenticated, async (req, res, next) => {
         let exclude = req.query.exclude;
         let channel = req.query.channel;
         let playlist = req.query.playlist;
+        
         if (isNaN(limit) || limit < 0 || limit > 200) {
             limit = 50;
         }
@@ -120,6 +122,21 @@ router.get("/list", validation.ensureAuthenticated, async (req, res, next) => {
         }).catch(e => {
             return next(e);
         })
+    } catch (e) {
+        return next(e);
+    }
+})
+
+router.get("/count", async (req, res, next) => {
+    try {
+
+        const userCount = await GetCachedNumber("user_count", async () => {
+            const userCount = await knex("users").count("id as CNT");
+            return userCount[0].CNT;
+        })
+
+        return res.status(200).json({ success: true, count: userCount });
+
     } catch (e) {
         return next(e);
     }
