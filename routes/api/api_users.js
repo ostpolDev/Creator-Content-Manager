@@ -163,4 +163,35 @@ router.get("/fullinfo/:username", async (req, res, next) => {
     }
 })
 
+router.post("/edit", async (req, res, next) => {
+    const name = req.body.name;
+    const display_name = req.body.display_name;
+
+    if (name && (typeof name !== 'string' || name.length > 128)) {
+        return res.status(400).json({ success: false, msg: "Invalid name" });
+    }
+    
+    if (!display_name || typeof display_name !== 'string' || display_name.length <= 0 || display_name.length > 64) {
+        return res.status(400).json({ success: false, msg: "Invalid display name" });
+    }
+
+    try {
+
+        const user = await knex("users").where({id: req.user.id}).limit(1).update({
+            name,
+            display_name,
+            updated_at: new Date()
+        }).returning(["id", "username", "display_name", "name"]);
+
+        if (!user[0]) {
+            return res.status(404).json({ success: false, msg: "User not found", ps: "How did this happen?" });
+        }
+
+        return res.status(200).json({ success: true, user: user[0] });
+
+    } catch (e) {
+        return next(e);
+    }
+})
+
 module.exports = router;

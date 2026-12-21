@@ -1,3 +1,5 @@
+import { toRaw } from "vue";
+
 export function bytesToSize(bytes) {
     if (!bytes) {
         return "--"
@@ -79,5 +81,9 @@ export function titleCase(str) {
        splitStr[i] = splitStr[i].charAt(0).toUpperCase() + splitStr[i].substring(1);     
    }
    return splitStr.join(' '); 
+}
+
+export function cloneData(data) {
+    return structuredClone(toRaw(data));
 }
 

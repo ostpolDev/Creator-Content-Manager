@@ -265,8 +265,8 @@ const preview = (id, type) => {
         </Column>
         <Column header="Author" field="author_username">
             <template #body="column">
-                <RouterLink :to="`/users/view/${column.data.author_username}`">
-                    {{ column.data.author_username }}
+                <RouterLink :to="`/users/view/${column.data.author_username}`" :title="column.data.author_username">
+                    {{ column.data.author_display_name }}
                 </RouterLink>
             </template>
         </Column>

@@ -1,12 +1,12 @@
 <script setup>
+import { cloneData } from '@/modules/helpers';
 import api from '@/services/api';
-import { computed, ref, toRaw, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 
 const isShown = defineModel("visible");
 const batch = defineModel("batch", { required: true });
 const { batchTypes } = defineProps(["batchTypes"]);
 
-const cloneData = (data) => structuredClone(toRaw(data));
 const batchData = ref();
 const batchType = ref({});
 

@@ -3,12 +3,14 @@ import AssetList from '@/components/assets/AssetList.vue';
 import QuickBreadcrumb from '@/components/QuickBreadcrumb.vue';
 import RouterIconButton from '@/components/RouterIconButton.vue';
 import Tier from '@/components/users/Tier.vue';
+import UserSettingsDialog from '@/components/users/UserSettingsDialog.vue';
 import api from '@/services/api';
 import { ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 
 const isLoading = ref(false);
 const user = ref(null);
+const showEdit = ref(false);
 
 const route = useRoute();
 
@@ -39,7 +41,7 @@ const loadUser = async () => {
     }
 }
 
-watch(() => route.params.username, (val) => {
+watch(() => route.params.username, () => {
     loadUser()
 }, { immediate: true });
 
@@ -48,6 +50,8 @@ watch(() => route.params.username, (val) => {
 <template>
     <QuickBreadcrumb v-model="breadcrumb" />
 
+    <UserSettingsDialog v-if="user && user.isMe" v-model:user="user" v-model:visible="showEdit" />
+
     <div v-if="isLoading || !user">
         <Skeleton height="24px" class="mb-2" />
         <Skeleton />
@@ -55,10 +59,10 @@ watch(() => route.params.username, (val) => {
 
     <section v-else>
         <h1 class="text-2xl">{{ user.display_name }}</h1>
-        <p class="text-xs text-gray-500" :title="`@${user.username}`">{{ user.name || `@${user.username}` }}</p>
+        <p class="text-xs text-gray-500" :title="`@${user.username}`">{{ user.username == user.display_name ? user.name || `@${user.username}` : `@${user.username}` }}</p>
     
         <div class="flex gap-2 mt-2" v-if="user.isMe">
-            <Button severity="secondary">
+            <Button severity="secondary" @click="showEdit = !showEdit">
                 <span class="material-symbols-outlined">settings</span>
                 Settings
             </Button>

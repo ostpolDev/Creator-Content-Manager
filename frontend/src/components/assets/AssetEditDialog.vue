@@ -1,4 +1,5 @@
 <script setup>
+import { cloneData } from '@/modules/helpers';
 import api from '@/services/api';
 import { computed, onMounted, ref, toRaw, watch } from 'vue';
 
@@ -7,7 +8,6 @@ const isShown = defineModel("visible");
 const asset = defineModel("asset");
 const { assetTypes, licenseTypes } = defineProps(["assetTypes", "licenseTypes"]);
 
-const cloneData = (data) => structuredClone(toRaw(data));
 const assetData = ref();
 const assetType = ref({});
 const assetLicense = ref({});
