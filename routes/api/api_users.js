@@ -142,4 +142,25 @@ router.get("/count", async (req, res, next) => {
     }
 })
 
+router.get("/fullinfo/:username", async (req, res, next) => {
+    try {
+
+        const user = await knex("users").where({username: req.params.username}).limit(1)
+            .select(["id", "username", "display_name", "name", "created_at", "level", "asset_count", "favorite_count"]);
+        if (!user[0]) {
+            return next();
+        }
+        
+        const totalDownloadCount = await GetCachedNumber(`U:${user[0].id}-total-downloads`, async () => {
+            let newCount = await knex("downloads").where({ user: user[0].id }).sum("count");
+            return newCount.sum || 0;
+        })
+
+        return res.status(200).json({ success: true, user: { ...user[0], downloads: totalDownloadCount, isMe: user[0].id == req.user.id } });
+
+    } catch (e) {
+        return next(e);
+    }
+})
+
 module.exports = router;

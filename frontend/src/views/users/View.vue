@@ -1,0 +1,79 @@
+<script setup>
+import AssetList from '@/components/assets/AssetList.vue';
+import QuickBreadcrumb from '@/components/QuickBreadcrumb.vue';
+import RouterIconButton from '@/components/RouterIconButton.vue';
+import Tier from '@/components/users/Tier.vue';
+import api from '@/services/api';
+import { ref, watch } from 'vue';
+import { useRoute } from 'vue-router';
+
+const isLoading = ref(false);
+const user = ref(null);
+
+const route = useRoute();
+
+const baseBreadcrumb = [
+    { icon: "home", url: "/" },
+    { icon: "people", url: "/users", label: "Users" }
+];
+
+const breadcrumb = ref(baseBreadcrumb);
+
+const loadUser = async () => {
+    isLoading.value = true;
+
+    try {
+
+        const username = route.params.username;
+        const res = await api.get(`/api/users/fullinfo/${encodeURIComponent(username)}`);
+
+        user.value = res.data.user;
+        breadcrumb.value = [...baseBreadcrumb, {
+            icon: "person", url: `/users/view/${encodeURIComponent(user.value.username)}`, label: user.value.display_name
+        }]
+
+    } catch (e) {
+        window?.$emitter?.emit('toast', { error: e });
+    } finally {
+        isLoading.value = false;
+    }
+}
+
+watch(() => route.params.username, (val) => {
+    loadUser()
+}, { immediate: true });
+
+</script>
+
+<template>
+    <QuickBreadcrumb v-model="breadcrumb" />
+
+    <div v-if="isLoading || !user">
+        <Skeleton height="24px" class="mb-2" />
+        <Skeleton />
+    </div>
+
+    <section v-else>
+        <h1 class="text-2xl">{{ user.display_name }}</h1>
+        <p class="text-xs text-gray-500" :title="`@${user.username}`">{{ user.name || `@${user.username}` }}</p>
+    
+        <div class="flex gap-2 mt-2" v-if="user.isMe">
+            <Button severity="secondary">
+                <span class="material-symbols-outlined">settings</span>
+                Settings
+            </Button>
+            <RouterIconButton label="My notes" icon="note_stack" route="/notes" />
+        </div>
+
+        <div class="my-2 flex gap-2 flex-wrap justify-evenly items-center mb-10">
+            <Tier label="Assets" :number="user.asset_count" />
+            <Tier label="Downloaded assets" :number="user.downloads" />
+            <Tier label="Favorites" :number="user.favorite_count" />
+            <Tier label="Member since" :date="user.created_at" />
+        </div>
+
+        <AssetList :has-load-more="true" :limit="50" :filterable="true" :sortable="true" :searchable="true" :autofocus-search="focus == 'search'" :userid="user.id" />
+
+    </section>
+
+</template>

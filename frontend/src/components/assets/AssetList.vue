@@ -23,7 +23,7 @@ const searchQuery = ref({
     search: searchParam && searchParam.trim() ? searchParam : "",
     sortField: sortField || "created_at",
     sortOrder: sortOrder || -1,
-    type: "",
+    type: userid ? 'user' : "",
     reference: reference || "",
     batch: batch || ""
 })
