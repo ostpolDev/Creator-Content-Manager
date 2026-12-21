@@ -202,7 +202,7 @@ router.post("/rename", async (req, res, next) => {
 
     try {
 
-        const result = await knex("notes").where({ id: note, author: req.user.id }).update({ title }, ["title", "preview"]).limit(1);
+        const result = await knex("notes").where({ id: note, author: req.user.id }).update({ title, updated_at: new Date() }, ["title", "preview"]).limit(1);
         if (!result[0]) {
             return res.status(404).json({ success: false, msg: "Note not found" });
         }
