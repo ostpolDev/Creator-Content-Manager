@@ -12,7 +12,7 @@ const type = ref(router.currentRoute.value.query.type);
 
 const batches = ref([]);
 const isLoading = ref(true);
-const searchQuery = ref({skip: 0, limit: 25, type: "batch", q: query || ""});
+const searchQuery = ref({skip: 0, limit: 25, type: "batch", q: query.value || ""});
 const search = ref(query);
 const reachedEnd = ref(false);
 const editingRows = ref([]);
@@ -40,7 +40,7 @@ const performSearch = async (append) => {
     reachedEnd.value = false;
 
     try {
-
+        
         const params = toParams(searchQuery.value);
         const res = await api.get(`/api/batches/list?${params.toString()}`);
 
