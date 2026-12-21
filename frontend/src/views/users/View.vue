@@ -5,6 +5,7 @@ import RouterIconButton from '@/components/RouterIconButton.vue';
 import Tier from '@/components/users/Tier.vue';
 import UserSettingsDialog from '@/components/users/UserSettingsDialog.vue';
 import modifyQueryParameter from '@/modules/routerHelpers';
+import { DEFAULT_TITLE } from '@/router';
 import api from '@/services/api';
 import { ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -36,6 +37,8 @@ const loadUser = async () => {
         breadcrumb.value = [...baseBreadcrumb, {
             icon: "person", url: `/users/view/${encodeURIComponent(user.value.username)}`, label: user.value.display_name
         }]
+
+        document.title = `${DEFAULT_TITLE} - ${user.value.display_name}`;
 
     } catch (e) {
         window?.$emitter?.emit('toast', { error: e });

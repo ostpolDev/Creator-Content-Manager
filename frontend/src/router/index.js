@@ -1,5 +1,8 @@
 import { useAuthStore } from '@/stores/auth';
+import { nextTick } from 'vue';
 import { createRouter, createWebHistory } from 'vue-router'
+
+export const DEFAULT_TITLE = "Creator Content Manager";
 
 const router = createRouter({
     history: createWebHistory(import.meta.env.BASE_URL),
@@ -12,7 +15,8 @@ const router = createRouter({
         {
             path: "/assets",
             name: "Assets",
-            component: () => import("@/views/assets/Index.vue")
+            component: () => import("@/views/assets/Index.vue"),
+            meta: { title: "Assets" }
         },
         {
             path: "/assets/view/:id",
@@ -22,7 +26,8 @@ const router = createRouter({
         {
             path: "/assets/batches",
             name: "Batches",
-            component: () => import("@/views/batches/Index.vue")
+            component: () => import("@/views/batches/Index.vue"),
+            meta: { title: "Asset batches" }
         },
         {
             path: "/assets/batches/view/:id",
@@ -32,12 +37,14 @@ const router = createRouter({
         {
             path: "/notes",
             name: "Notes",
-            component: () => import("@/views/notes/Index.vue")
+            component: () => import("@/views/notes/Index.vue"),
+            meta: { title: "Notes" }
         },
         {
             path: "/users",
             name: "Users",
-            component: () => import("@/views/users/Index.vue")
+            component: () => import("@/views/users/Index.vue"),
+            meta: { title: "Users" }
         },
         {
             path: "/users/view/:username",
@@ -50,20 +57,21 @@ const router = createRouter({
             name: "Login",
             component: () => import("@/views/Login.vue"),
             meta: {
-                isPublic: true
+                isPublic: true,
+                title: "Login"
             }
         },
         { 
             path: '/:pathMatch(.*)*',
             name: "404",
             component: () => import('@/views/404.vue'),
-            meta: { isPublic: true }
+            meta: { isPublic: true, title: "Not found" }
         }
 
     ],
 })
 
-router.beforeEach(async (to, from, next) => {
+router.beforeEach(async (to, _, next) => {
     const authStore = useAuthStore();
 
     if (!authStore.isInitialized) {
@@ -81,6 +89,14 @@ router.beforeEach(async (to, from, next) => {
     }
 
     next();
+})
+
+router.afterEach((to, from) => {
+    nextTick(() => {
+        if (to.path != from.path) {
+            document.title = to.meta.title ? `${DEFAULT_TITLE} - ${to.meta.title}` : DEFAULT_TITLE
+        }
+    })
 })
 
 

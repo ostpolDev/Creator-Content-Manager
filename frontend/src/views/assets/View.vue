@@ -15,6 +15,7 @@ import { useRoute, useRouter } from 'vue-router';
 import { useConfirm } from "primevue/useconfirm";
 import AssetEditDialog from '@/components/assets/AssetEditDialog.vue';
 import QuickBreadcrumb from '@/components/QuickBreadcrumb.vue';
+import { DEFAULT_TITLE } from '@/router';
 
 const router = useRouter();
 const route = useRoute();
@@ -78,6 +79,8 @@ const loadAsset = async (id) => {
         if (response.data.asset.type == "text") {
             loadFileContent();
         }
+
+        document.title = `${DEFAULT_TITLE} - ${res.value.asset.name}`;
 
     } catch (e) {
         window?.$emitter?.emit('toast', { error: e });

@@ -10,6 +10,7 @@ import api from '@/services/api';
 import { useConfirm } from 'primevue/useconfirm';
 import { ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
+import { DEFAULT_TITLE } from '../../router';
 
 const res = ref({});
 const isLoading = ref(true);
@@ -52,6 +53,8 @@ const loadBatch = async (id) => {
             label: res.value.batch.name,
             url: "#"
         });
+
+        document.title = `${DEFAULT_TITLE} - ${res.value.batch.name}`;
 
     } catch (e) {
         window?.$emitter?.emit('toast', { error: e });
