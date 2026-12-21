@@ -13,16 +13,15 @@ const { asset } = defineProps({
 const emit = defineEmits(['created']);
 
 const showCreateModal = ref(false);
-const showNoteModal = ref(false);
 const isLoading = ref(true);
 const isLoadingCreate = ref(false);
 
 const noteTitle = ref("");
 const noteContent = ref("");
-const previewNoteData = ref(null);
 
 const notes = ref([]);
 const reachedEnd = ref(false);
+const previewNote = ref(null);
 
 const searchQuery = ref({ limit: 25, skip: 0, asset });
 
@@ -91,23 +90,6 @@ const loadMore = () => {
     performSearch(true);
 }
 
-const showNote = async (id) => {
-    isLoading.value = true;
-
-    try {
-
-        const res = await api.get(`/api/notes/get/${encodeURIComponent(id)}`);
-
-        previewNoteData.value = res.data.note;
-        showNoteModal.value = true;
-
-    } catch (e) {
-        window?.$emitter?.emit('toast', { error: e });
-    } finally {
-        isLoading.value = false;
-    }
-}
-
 </script>
 
 <script setup>
@@ -142,7 +124,7 @@ const showNote = async (id) => {
         </div>
     </Dialog>
 
-    <NoteDialog v-model:visible="showNoteModal" :note="previewNoteData" />
+    <NoteDialog :note="previewNote" />
 
     <Message severity="secondary" class="my-2">
         <p>You can create private notes for every assets that can only be viewed by yourself if you intend to add more information to this asset that you would like to keep to yourself.</p>
@@ -158,7 +140,7 @@ const showNote = async (id) => {
     <DataTable :value="notes" :loading="isLoading" lazy table-style="min-width: 50rem" data-key="id" class="my-2">
         <Column header="Title">
             <template #body="column">
-                <a @click="showNote(column.data.id)" class="cursor-pointer">{{ column.data.title || column.data.preview }}</a>
+                <a @click="previewNote = column.data.id" class="cursor-pointer">{{ column.data.title || column.data.preview }}</a>
             </template>
         </Column>
         <Column header="Created at">
