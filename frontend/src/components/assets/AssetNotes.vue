@@ -39,8 +39,6 @@ const createNote = async () => {
             title: noteTitle.value
         });
 
-        console.log(res);
-
         showCreateModal.value = false;
         emit('created', res.data.note);
         refresh();
