@@ -100,6 +100,12 @@ watch(() => router.currentRoute.value.params.id, (newId) => {
     loadBatch(newId);
 }, { immediate: true })
 
+
+watch(() => router.currentRoute.value.query.tab, (val) => {
+    const index = TABS.indexOf(val);
+    currentTab.value = Math.max(0, Math.min(index, TABS.length - 1));
+})
+
 </script>
 
 <template>

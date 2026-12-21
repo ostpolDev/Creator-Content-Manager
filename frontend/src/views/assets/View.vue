@@ -183,6 +183,11 @@ watch(() => route.params.id, () => {
     loadData();
 }, { immediate: true });
 
+watch(() => route.query.tab, (val) => {
+    const index = TABS.indexOf(val);
+    currentTab.value = Math.max(0, Math.min(index, TABS.length - 1));
+})
+
 </script>
 
 <template>

@@ -113,7 +113,7 @@ onMounted(() => {
         <div class="flex flex-col gap-1.5 mx-auto w-full mt-4">
             <Label for="description-input">Description</Label>
             <Textarea id="description-input" v-model="assetData.description" placeholder="Asset description..." />
-            <small class="text-xs text-right">{{ assetData.description.length }} / 2048</small>
+            <small class="text-xs text-right">{{ assetData.description?.length || 0 }} / 2048</small>
         </div>
 
         <div class="flex flex-col gap-1.5 mx-auto w-full mt-4">
