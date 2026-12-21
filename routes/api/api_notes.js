@@ -2,6 +2,7 @@ const router = require('express').Router();
 const { CompressString, UnzipString } = require('../../modules/textHelpers');
 const { knex } = require('../../modules/database');
 const { sanitizeFull } = require('../../modules/marked')
+const { GetCachedNumber } = require('../../modules/numberCache');
 
 router.post("/create", async (req, res, next) => {
     const asset = req.body.asset;
@@ -116,7 +117,7 @@ router.get("/list", async (req, res, next) => {
                     "notes.title", "notes.created_at", "notes.updated_at", "notes.preview",
                     "assets.name as asset_title", "assets.id as asset_id", "notes.id"
                 ]);
-
+            
             return res.status(200).json({success: true, notes, reachedEnd: notes.length < limit});
 
         }
@@ -166,6 +167,21 @@ router.post("/delete", async (req, res, next) => {
         }
 
         return res.status(200).json({success: true, deleted: deleted[0].id});
+
+    } catch (e) {
+        return next(e);
+    }
+})
+
+router.get("/count", async (req, res, next) => {
+    try {
+
+        const noteCount = await GetCachedNumber(`U:${req.user.id}-note_count`, async () => {
+            const noteCount = await knex("notes").where({author: req.user.id}).count("id as CNT");
+            return noteCount[0].CNT;
+        })
+
+        return res.status(200).json({ success: true, count: noteCount });
 
     } catch (e) {
         return next(e);

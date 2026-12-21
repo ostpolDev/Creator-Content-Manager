@@ -9,6 +9,7 @@ async function Run() {
 
     try {
 
+        await RemoveAbandonedNotes();
         await Recount();
         await RecountComments();
         await RemoveStaleCachedNumbers();
@@ -96,6 +97,26 @@ async function RemoveStaleCachedNumbers() {
         checkDate.setMinutes(checkDate.getMinutes() - 10);
 
         await knex("number_cache").where("created_at", "<", checkDate).delete();
+
+    } catch (e) {
+        console.error(e);
+    }
+}
+
+async function RemoveAbandonedNotes() {
+    console.log("Removing stale abandoned notes");
+
+    try {
+
+        const noteIds = await knex("notes")
+            .leftJoin("asset_notes", "asset_notes.note_id", "=", "notes.id")
+            .whereNull("asset_notes.id").select("notes.id");
+
+        if (noteIds.length <= 0) return;
+
+        console.log(`Deleting ${noteIds.length} abandoned note(s)`);
+        
+        await knex("notes").whereIn("id", noteIds.map(x => x.id)).delete();
 
     } catch (e) {
         console.error(e);

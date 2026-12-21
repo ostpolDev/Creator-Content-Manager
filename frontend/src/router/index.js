@@ -29,6 +29,11 @@ const router = createRouter({
             name: "View batch",
             component: () => import("@/views/batches/View.vue")
         },
+        {
+            path: "/notes",
+            name: "Notes",
+            component: () => import("@/views/notes/Index.vue")
+        },
 
         {
             path: "/login",
