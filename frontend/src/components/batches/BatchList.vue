@@ -5,6 +5,7 @@ import { onMounted, ref, watch } from 'vue';
 import DateTimeString from '../DateTimeString.vue';
 import { useRouter } from 'vue-router';
 import modifyQueryParameter from '@/modules/routerHelpers.js';
+import AlbumList from './AlbumList.vue';
 
 const router = useRouter();
 const query = ref(router.currentRoute.value.query.q);
@@ -144,7 +145,8 @@ onMounted(() => {
             </Button>
         </div>
     </div>
-    <DataTable :value="batches" class="my-4" :loading="isLoading" lazy data-key="id" edit-mode="row"
+
+    <DataTable v-if="searchType.value != 'album'" :value="batches" class="my-4" :loading="isLoading" lazy data-key="id" edit-mode="row"
         @row-edit-save="onRowEditSave" v-model:editingRows="editingRows">
 
         <Column header="Name">
@@ -190,4 +192,15 @@ onMounted(() => {
             <p>No batches found for your current filters</p>
         </template>
     </DataTable>
+
+    <div v-else>
+        <AlbumList v-model:batches="batches" />
+        <Button severity="secondary" :disabled="isLoading" @click="performSearch(true)" v-if="!reachedEnd">
+            <span class="material-symbols-outlined animate-spin" v-if="isLoading">progress_activity</span>
+            <span class="material-symbols-outlined" v-else>cached</span>
+            {{ isLoading ? 'Loading...' : 'Load more' }}
+        </Button>
+        <span v-else class="text-gray-400 text-xs">End reached</span>
+    </div>
+    
 </template>
