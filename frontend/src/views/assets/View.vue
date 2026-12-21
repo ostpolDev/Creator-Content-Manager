@@ -14,6 +14,7 @@ import { ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useConfirm } from "primevue/useconfirm";
 import AssetEditDialog from '@/components/assets/AssetEditDialog.vue';
+import QuickBreadcrumb from '@/components/QuickBreadcrumb.vue';
 
 const router = useRouter();
 const route = useRoute();
@@ -30,7 +31,6 @@ const baseBreadcrumb = [
 ];
 
 const breadcrumb = ref([...baseBreadcrumb])
-const home = ref(null);
 const getURL = ref("");
 
 const fileContentState = ref("loading");
@@ -194,18 +194,7 @@ watch(() => route.query.tab, (val) => {
 
     <AssetEditDialog v-if="!isLoading && res" v-model:asset="res.asset" v-model:visible="isEditShown" :asset-types="assetTypes" :license-types="res.licenseTypes" />
 
-    <Breadcrumb :home="home" :model="breadcrumb" class="mb-4">
-        <template #item="{ item, icon, label }">
-            <span v-if="item.current" class="p-breadcrumb-item-link cursor-pointer">{{ label }}</span>
-            <RouterLink v-else-if="icon && !label" class="p-breadcrumb-item-link cursor-pointer" :to="item.url">
-                <span class="material-symbols-outlined">{{ icon }}</span>
-            </RouterLink>
-            <RouterLink v-else class="p-breadcrumb-item-link cursor-pointer" :to="item.url">
-                <span class="material-symbols-outlined" v-if="icon">{{ icon }}</span>
-                {{ label }}
-            </RouterLink>
-        </template>
-    </Breadcrumb>
+    <QuickBreadcrumb v-model="breadcrumb" />
 
     <div v-if="isLoading || !res">
         <Skeleton height="24px" class="mb-2" />

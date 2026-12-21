@@ -1,5 +1,6 @@
 <script setup>
 import NoteDialog from '@/components/notes/NoteDialog.vue';
+import QuickBreadcrumb from '@/components/QuickBreadcrumb.vue';
 import { toParams } from '@/modules/helpers';
 import api from '@/services/api';
 import { useAuthStore } from '@/stores/auth';
@@ -17,7 +18,6 @@ const previewNote = ref(router.currentRoute.value.query.note || null);
 const searchQuery = ref({ limit: 50, skip: 0, q: router.currentRoute.value.query.q || "" });
 const editingRows = ref([]);
 
-const home = ref(null);
 const breadcrumb = ref([
     { icon: "home", url: "/" },
     { icon: "people", url: "/users", label: "Users" },
@@ -106,18 +106,7 @@ watch(() => router.currentRoute.value.query.note, (val) => {
 
 <template>
 
-    <Breadcrumb :home="home" :model="breadcrumb" class="mb-4">
-        <template #item="{ item, icon, label }">
-            <span v-if="item.current" class="p-breadcrumb-item-link cursor-pointer">{{ label }}</span>
-            <RouterLink v-else-if="icon && !label" class="p-breadcrumb-item-link cursor-pointer" :to="item.url">
-                <span class="material-symbols-outlined">{{ icon }}</span>
-            </RouterLink>
-            <RouterLink v-else class="p-breadcrumb-item-link cursor-pointer" :to="item.url">
-                <span class="material-symbols-outlined" v-if="icon">{{ icon }}</span>
-                {{ label }}
-            </RouterLink>
-        </template>
-    </Breadcrumb>
+    <QuickBreadcrumb v-model="breadcrumb" />
 
     <h1 class="text-2xl">My notes</h1>
     <Skeleton height="12px" v-if="noteCount < 0" />

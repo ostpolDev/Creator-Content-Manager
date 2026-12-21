@@ -22,7 +22,6 @@ const baseBreadcrumb = [
     { icon: "description", url: "/assets", label: "Assets" },
     { icon: "folder", url: "/assets/batches", label: "Batches" },
 ];
-const home = ref(null);
 const breadcrumb = ref([...baseBreadcrumb])
 
 const TABS = ["assets", "description", "comments"];
@@ -112,18 +111,7 @@ watch(() => router.currentRoute.value.query.tab, (val) => {
 
     <BatchEditDialog v-if="res.isAuthor" v-model:visible="showEdit" :batch="res.batch" :batch-types="res.batchTypes" />
 
-    <Breadcrumb :home="home" :model="breadcrumb" class="mb-4">
-        <template #item="{ item, icon, label }">
-            <span v-if="item.current" class="p-breadcrumb-item-link cursor-pointer">{{ label }}</span>
-            <RouterLink v-else-if="icon && !label" class="p-breadcrumb-item-link cursor-pointer" :to="item.url">
-                <span class="material-symbols-outlined">{{ icon }}</span>
-            </RouterLink>
-            <RouterLink v-else class="p-breadcrumb-item-link cursor-pointer" :to="item.url">
-                <span class="material-symbols-outlined" v-if="icon">{{ icon }}</span>
-                {{ label }}
-            </RouterLink>
-        </template>
-    </Breadcrumb>
+    <QuickBreadcrumb v-model="breadcrumb" />
 
     <div v-if="isLoading || !res">
         <Skeleton height="24px" class="mb-2" />

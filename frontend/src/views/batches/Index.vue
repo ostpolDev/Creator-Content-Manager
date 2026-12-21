@@ -8,7 +8,6 @@ const breadcrumb = ref([
     { icon: "description", url: "/assets", label: "Assets" },
     { icon: "folder", url: "/assets/batches", label: "Batches" },
 ]);
-const home = ref(null);
 
 const batchStats = ref({ count: 0, size: 0, success: false });
 
@@ -31,18 +30,7 @@ onMounted(() => {
 
 <template>
 
-    <Breadcrumb :home="home" :model="breadcrumb" class="mb-4">
-        <template #item="{ item, icon, label }">
-            <span v-if="item.current" class="p-breadcrumb-item-link cursor-pointer">{{ label }}</span>
-            <RouterLink v-else-if="icon && !label" class="p-breadcrumb-item-link cursor-pointer" :to="item.url">
-                <span class="material-symbols-outlined">{{ icon }}</span>
-            </RouterLink>
-            <RouterLink v-else class="p-breadcrumb-item-link cursor-pointer" :to="item.url">
-                <span class="material-symbols-outlined" v-if="icon">{{ icon }}</span>
-                {{ label }}
-            </RouterLink>
-        </template>
-    </Breadcrumb>
+    <QuickBreadcrumb v-model="breadcrumb" />
 
     <h1 class="text-2xl">Batches</h1>
     <Skeleton height="12px" v-if="!batchStats.success" />
