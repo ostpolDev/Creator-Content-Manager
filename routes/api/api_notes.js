@@ -188,4 +188,27 @@ router.get("/count", async (req, res, next) => {
     }
 })
 
+router.post("/rename", async (req, res, next) => {
+    const note = req.body.note;
+    const title = req.body.title;
+
+    if (typeof note !== "number" || isNaN(note)) {
+        return res.status(400).json({ success: false, msg: "Invalid note ID" });
+    }
+
+    if (title && title.length > 255) {
+        return res.status(400).json({ success: false, msg: "Note title cannot be longer than 255 characters" });
+    }
+
+    try {
+
+        const result = await knex("notes").where({ id: note, author: req.user.id }).update({ title }, ["title", "preview"]).limit(1);
+
+        return res.status(200).json({ success: true, title: result[0].title || result[0].preview });
+
+    } catch (e) {
+        return next(e);
+    }
+})
+
 module.exports = router;
