@@ -99,7 +99,7 @@ watch(() => router.currentRoute.value.query.note, (val) => {
     <Skeleton height="12px" v-if="noteCount < 0" />
     <p class="text-xs text-gray-400" v-else>You currently have <span :title="noteCount">{{ noteCount.toLocaleString() }}</span> note{{ noteCount != 1 ? 's' : '' }}</p>
 
-    <NoteDialog :note="previewNote" />
+    <NoteDialog :note="previewNote" :show-more-info="true" />
 
     <DataTable :value="notes" :loading="isLoading" lazy table-style="min-width: 50rem" data-key="id" class="my-4"
         edit-mode="row" @row-edit-save="onRowEditSave" v-model:editingRows="editingRows">

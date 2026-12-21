@@ -2,11 +2,21 @@
 import api from '@/services/api';
 import { useConfirm } from 'primevue/useconfirm';
 import { ref, watch } from 'vue';
+import DateTimeString from '../DateTimeString.vue';
 
 const confirm = useConfirm();
 
 const show = ref(false);
-const { note } = defineProps(['note']);
+const { note, showMoreInfo } = defineProps(
+    {
+        note: { required: false },
+        showMoreInfo: {
+            type: Boolean,
+            required: false,
+            default: false
+        }
+    }
+);
 const noteData = ref(null);
 const isLoadingDelete = ref(false);
 const isLoading = ref(false);
@@ -55,7 +65,7 @@ const loadNote = async () => {
         const res = await api.get(`/api/notes/get/${encodeURIComponent(note)}`);
         noteData.value = res.data.note;
         show.value = true;
-        
+
     } catch (e) {
         console.error(e);
     }
@@ -73,7 +83,8 @@ watch(() => note, (val) => {
 </script>
 
 <template>
-    <Dialog v-model:visible="show" modal :header="noteData?.title || 'Note'"  :style="{maxWidth: '50rem', width: '100%'}">
+    <Dialog v-model:visible="show" modal :header="noteData?.title || 'Note'"
+        :style="{ maxWidth: '50rem', width: '100%' }">
         <Skeleton v-if="isLoading" class="mb-2" />
         <div v-else>
             <pre>{{ noteData?.content || '' }}</pre>
@@ -87,6 +98,11 @@ watch(() => note, (val) => {
                     <span class="material-symbols-outlined" v-else>delete</span>
                     Delete
                 </Button>
+            </div>
+
+            <div class="mt-4" v-if="showMoreInfo">
+                <p v-if="noteData" class="text-xs text-gray-500">Created: <DateTimeString :date="noteData.created_at" /></p>
+                <p v-if="noteData && noteData.created_at != noteData.updated_at" class="text-xs text-gray-500">Updated: <DateTimeString :date="noteData.updated_at" /></p>
             </div>
         </div>
     </Dialog>
