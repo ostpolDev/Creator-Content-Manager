@@ -216,6 +216,11 @@ const profileMenuItems = ref([
                 route: `/users/view/${auth.user?.username || ''}`
             },
             {
+                label: "Settings",
+                icon: "settings",
+                route: `/users/view/${auth.user?.username || ''}?focus=edit`
+            },
+            {
                 label: "Log-out",
                 icon: "logout",
                 command: () => {

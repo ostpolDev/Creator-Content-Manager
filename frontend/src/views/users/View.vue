@@ -4,15 +4,18 @@ import QuickBreadcrumb from '@/components/QuickBreadcrumb.vue';
 import RouterIconButton from '@/components/RouterIconButton.vue';
 import Tier from '@/components/users/Tier.vue';
 import UserSettingsDialog from '@/components/users/UserSettingsDialog.vue';
+import modifyQueryParameter from '@/modules/routerHelpers';
 import api from '@/services/api';
 import { ref, watch } from 'vue';
-import { useRoute } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
+
+const route = useRoute();
+const router = useRouter();
 
 const isLoading = ref(false);
 const user = ref(null);
 const showEdit = ref(false);
 
-const route = useRoute();
 
 const baseBreadcrumb = [
     { icon: "home", url: "/" },
@@ -44,6 +47,16 @@ const loadUser = async () => {
 watch(() => route.params.username, () => {
     loadUser()
 }, { immediate: true });
+
+watch(() => route.query.focus, (val) => {
+    showEdit.value = val == 'edit';
+}, { immediate: true })
+
+watch(showEdit, (val) => {
+    if (!val) {
+        modifyQueryParameter(router, "focus", "");
+    }
+})
 
 </script>
 
