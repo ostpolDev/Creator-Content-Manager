@@ -74,8 +74,13 @@ watch(showEdit, (val) => {
     </div>
 
     <section v-else>
-        <h1 class="text-2xl">{{ user.display_name }}</h1>
-        <p class="text-xs text-gray-500" :title="`@${user.username}`">{{ user.username == user.display_name ? user.name || `@${user.username}` : `@${user.username}` }}</p>
+        <div class="flex items-center gap-2 mb-4">
+            <Avatar :image="`/api/users/profileImage/${encodeURIComponent(user.id)}`" size="large" shape="circle" />
+            <div>
+                <h1 class="text-2xl">{{ user.display_name }}</h1>
+                <p class="text-xs text-gray-500" :title="`@${user.username}`">{{ user.username == user.display_name ? user.name || `@${user.username}` : `@${user.username}` }}</p>
+            </div>
+        </div>
     
         <div class="flex gap-2 mt-2" v-if="user.isMe">
             <Button severity="secondary" @click="showEdit = !showEdit">
