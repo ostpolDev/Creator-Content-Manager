@@ -35,6 +35,13 @@ const searchTypes = ref([
 const searchType = ref(searchTypes.value[0]);
 
 watch(() => router.currentRoute.value.query.q, (val) => search.value = val);
+watch(() => router.currentRoute.value.query.type, (val) => {
+    const i = searchTypes.value.findIndex(x => x.value == val);
+    searchQuery.value.skip = 0;
+    searchType.value = searchTypes.value[Math.max(0, Math.min(i, searchTypes.value.length - 1))];
+    searchQuery.value.type = searchType.value.value;
+    performSearch();
+})
 
 const performSearch = async (append) => {
     isLoading.value = true;
