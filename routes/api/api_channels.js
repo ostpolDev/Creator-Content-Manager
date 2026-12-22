@@ -6,6 +6,7 @@ const YoutubeHelpers = require('../../modules/youtubeHelpers');
 const path = require('path');
 const fs = require('fs');
 const paths = require('../../modules/paths');
+const { GetCachedNumber } = require('../../modules/numberCache');
 
 router.post("/add", async (req, res, next) => {
     let username = req.body.username;
@@ -335,6 +336,21 @@ router.post("/delete", async (req, res, next) => {
         await knex("channels").where({id: channelAccessCheck[0].channel}).limit(1).delete();
 
         return res.status(200).json({success: true});
+
+    } catch (e) {
+        return next(e);
+    }
+})
+
+router.get("/count", async (req, res, next) => {
+    try {
+
+        let channel_count = await GetCachedNumber(`${req.user.id}-channel_count`, async () => {
+            let newChannelCount = await knex("channel_members").where({user: req.user.id}).count("user as CNT");
+            return newChannelCount[0].CNT;
+        })
+
+        return res.status(200).json({ success: true, count: channel_count });
 
     } catch (e) {
         return next(e);
