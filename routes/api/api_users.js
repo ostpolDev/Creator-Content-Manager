@@ -6,6 +6,9 @@ const passport = require('passport');
 const validation = require('../../modules/validation');
 const logger = require('../../modules/logger');
 const { GetCachedNumber } = require('../../modules/numberCache');
+const fs = require('fs');
+const path = require('path');
+const paths = require('../../modules/paths');
 
 router.post("/register", validation.ensureNotAuthenticated, [
     body("username", "Username is required").notEmpty(),
@@ -191,6 +194,39 @@ router.post("/edit", async (req, res, next) => {
 
     } catch (e) {
         return next(e);
+    }
+})
+
+const DEFAULT_IMAGE_URL = "/img/defaultUser.webp";
+
+router.get("/profileImage/:id", async (req, res) => {
+    const id = req.params.id;
+    try {
+
+        const user = await knex("users").where({id}).limit(1).select(["id", "profile_image_url"]);
+        if (!user[0]) {
+            return res.status(404).send();
+        }
+
+        res.set('Cache-Control', 'public, max-age=600');
+
+        const url = user[0].profile_image_url || DEFAULT_IMAGE_URL;
+        if (url.startsWith("http")) {
+            return res.redirect(url);
+        }
+
+        const imagePath = path.join(paths.dist, url);
+        if (fs.existsSync(imagePath)) {
+            return res.sendFile(imagePath);
+        } else {
+            console.log(imagePath);
+            
+            return res.status(404).send();
+        }
+
+    } catch (e) {
+        logger.error(e);
+        return res.status(500).send();
     }
 })
 

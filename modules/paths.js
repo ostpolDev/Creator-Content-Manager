@@ -10,6 +10,7 @@ const covers = path.join(uploads, "covers");
 const tmp = path.join(ROOT, "tmp");
 const resources = path.join(uploads, "resources");
 const profiles = path.join(uploads, "profiles");
+const dist = path.join(public, "dist");
 
 const CREATE_IF_MISSING = [res, uploads, covers, tmp, resources, profiles];
 CREATE_IF_MISSING.forEach(dir => {
@@ -46,5 +47,6 @@ module.exports = {
     covers,
     tmp,
     MakeSafe,
-    MakeSafeFile
+    MakeSafeFile,
+    dist
 }

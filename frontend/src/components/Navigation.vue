@@ -286,7 +286,7 @@ onMounted(async () => {
                             </a>
                         </template>
                     </Menu>
-                    <Avatar image="https://placehold.co/64x64" shape="circle" class="cursor-pointer" @click="toggle" />
+                    <Avatar :image="`/api/users/profileImage/${encodeURIComponent(auth.user.id)}`" shape="circle" class="cursor-pointer" @click="toggle" />
                 </div>
             </template>
         </Menubar>
