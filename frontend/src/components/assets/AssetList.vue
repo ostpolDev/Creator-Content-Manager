@@ -124,11 +124,7 @@ const onSort = (data) => {
 }
 
 onMounted(() => {
-    let queryType = router.currentRoute.value.query.type;
-    if (filterableFields.value.findIndex(x => x.key == queryType) !== -1) {
-        filteredField.value = queryType;
-        searchQuery.value.type = filteredField.value;
-    }
+    updateRouterQueryType();
 
     window?.$emitter?.on("refresh_assets", () => {
         performSearch()
@@ -136,6 +132,22 @@ onMounted(() => {
 
     performSearch();
 })
+
+watch(() => router.currentRoute.value.query.type, () => {
+    updateRouterQueryType(true);
+})
+
+const updateRouterQueryType = (search) => {
+    let queryType = router.currentRoute.value.query.type;
+    if (filterableFields.value.findIndex(x => x.key == queryType) !== -1) {
+        filteredField.value = queryType;
+        searchQuery.value.type = filteredField.value;
+        if (search) {
+            searchQuery.value.skip = 0;
+            performSearch();
+        }
+    }
+}
 
 const loadMore = () => {
     performSearch(true);
