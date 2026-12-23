@@ -1,7 +1,11 @@
 <script setup>
+import ChannelAddDialog from '@/components/channels/ChannelAddDialog.vue';
 import { toParams } from '@/modules/helpers';
 import api from '@/services/api';
 import { onMounted, ref, watch } from 'vue';
+import { useRoute } from 'vue-router';
+
+const route = useRoute();
 
 const channelCount = ref(-1);
 const channels = ref([]);
@@ -9,6 +13,7 @@ const isLoading = ref(false);
 const reachedEnd = ref(false);
 const searchQuery = ref({ skip: 0, limit: 50, q: "" });
 const search = ref("");
+const showAddChannel = ref(route.query.focus == "add");
 
 const loadChannelCount = async () => {
     try {
@@ -45,6 +50,12 @@ const loadChannels = async (append) => {
     }
 }
 
+const reset = () => {
+    searchQuery.value.skip = 0;
+    searchQuery.value.q = "";
+    loadChannels();
+}
+
 onMounted(() => {
     loadChannelCount();
     loadChannels();
@@ -64,11 +75,18 @@ watch(search, () => {
 </script>
 
 <template>
+
+    <ChannelAddDialog v-model:visible="showAddChannel" @channel-created="reset" />
+
     <h1 class="text-2xl">Channels</h1>
     <Skeleton height="12px" v-if="channelCount < 0" />
     <p class="text-xs text-gray-400" v-else>You are part of <span :title="channelCount">{{ channelCount.toLocaleString() }}</span> channel{{ channelCount != 1 ? 's' : '' }}</p>
 
-    <div class="flex w-full gap-2 justify-end">
+    <div class="flex w-full gap-2 justify-between items-center mt-4">
+        <Button outlined @click="showAddChannel = !showAddChannel">
+            <span class="material-symbols-outlined">person_add</span>
+            Add a YouTube channel
+        </Button>
         <IconField>
             <InputIcon>
                 <span class="material-symbols-outlined">search</span>
