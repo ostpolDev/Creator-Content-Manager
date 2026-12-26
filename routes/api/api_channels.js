@@ -1,12 +1,13 @@
 const router = require('express').Router();
 const { knex } = require('../../modules/database');
 const logger = require('../../modules/logger');
-const { CompressString, bytesToSize } = require('../../modules/textHelpers');
+const { CompressString, bytesToSize, UnzipString } = require('../../modules/textHelpers');
 const YoutubeHelpers = require('../../modules/youtubeHelpers');
 const path = require('path');
 const fs = require('fs');
 const paths = require('../../modules/paths');
 const { GetCachedNumber } = require('../../modules/numberCache');
+const { CHANNEL_KEYWORDS } = require('../../modules/data');
 
 router.post("/add", async (req, res, next) => {
     let username = req.body.username;
@@ -351,6 +352,71 @@ router.get("/count", async (req, res, next) => {
         })
 
         return res.status(200).json({ success: true, count: channel_count });
+
+    } catch (e) {
+        return next(e);
+    }
+})
+
+router.get("/fullinfo/:id", async (req, res, next) => {
+    try {
+
+        let id = req.params.id;
+        if (id.startsWith('@')) {
+            const idCheck = await knex("channels").where({ handle: id }).limit(1).select(['id']);
+            if (!idCheck[0]) {
+                return res.status(404).json({ success: false, msg: "Channel not found by handle" });
+            }
+            id = idCheck[0].id;
+        }
+
+        let channelQuery = { channel: id };
+        if (req.user.level != -1) {
+            channelQuery["user"] = req.user.id;
+        }
+        let channel = await knex("channel_members").where(channelQuery).limit(1)
+            .innerJoin("channels", "channels.id", "=", "channel_members.channel")
+            .innerJoin("users", "users.id", "=", "channels.added_by")
+            .select([
+                "channels.*",
+                "users.id as author_id", "users.username as author_username", "users.display_name as author_display_name", "users.profile_image_url as author_image_url",
+            ]);
+
+        if (!channel[0]) {
+            return next();
+        }
+
+        channel[0].description = UnzipString(channel[0].description, channel[0].compression);
+
+        let diff = Date.now() - channel[0].updated_at.getTime();
+        let canUpdate = diff > 1000 * 60 * 60;
+
+        let videoCount = await GetCachedNumber(`${channel[0].id}-video_count`, async () => {
+            let newVideoCount = await knex("videos").where({channel: channel[0].id}).count("id as CNT");
+            return newVideoCount[0].CNT;
+        })
+
+        let commentCount = await GetCachedNumber(`C:${channel[0].id}-comment_count`, async () => {
+            let newCommentCount = await knex("comments").where({target: `C:${channel[0].id}`}).count("id as CNT");
+            return newCommentCount[0].CNT;
+        })
+
+        let totalDuration = await GetCachedNumber(`C:${channel[0].id}-video_duration`, async () => {
+            let newDuration = await knex("video_infos")
+                .where({"videos.channel": channel[0].id})
+                .innerJoin("videos", "videos.id", "=", "video_infos.id")
+                .sum("video_infos.duration");
+            
+            return newDuration[0].sum || 0;
+        })
+
+        return res.status(200).json({success: true, channel: {
+            ...channel[0],
+            isAuthor: channel[0].added_by == req.user.id,
+            canUpdate,
+            videoCount, commentCount,
+            totalDuration: typeof totalDuration !== "undefined" ? totalDuration : 0
+        }})
 
     } catch (e) {
         return next(e);
