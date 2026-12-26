@@ -1,6 +1,7 @@
 <script setup>
 import AssetForm from '@/components/assets/AssetForm.vue';
 import AssetList from '@/components/assets/AssetList.vue';
+import QuickBreadcrumb from '@/components/QuickBreadcrumb.vue';
 import RouterIconButton from '@/components/RouterIconButton.vue';
 import { bytesToSize } from '@/modules/helpers';
 import api from '@/services/api';
@@ -21,6 +22,11 @@ const query = ref(router.currentRoute.value.query.q);
 
 const showUploadModal = ref(focus.value == 'add');
 const uploadModalHeader = ref("Upload assets");
+
+const breadcrumb = ref([
+    { icon: "home", url: "/" },
+    { icon: "folder", url: "/assets", label: "Assets" }
+])
 
 onMounted(() => {
     loadAssetStats();
@@ -55,6 +61,8 @@ const playRandom = async () => {
     <Dialog v-model:visible="showUploadModal" modal :header="uploadModalHeader" :style="{maxWidth: '50rem', width: '100%'}">
         <AssetForm @uploaded="showUploadModal = false; loadAssetStats()" />
     </Dialog>
+
+    <QuickBreadcrumb v-model="breadcrumb" />
 
     <h1 class="text-2xl">Assets</h1>
     <Skeleton height="12px" v-if="!assetStats.success" />

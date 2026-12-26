@@ -1,5 +1,6 @@
 <script setup>
 import ChannelAddDialog from '@/components/channels/ChannelAddDialog.vue';
+import QuickBreadcrumb from '@/components/QuickBreadcrumb.vue';
 import { toParams } from '@/modules/helpers';
 import api from '@/services/api';
 import { onMounted, ref, watch } from 'vue';
@@ -14,6 +15,11 @@ const reachedEnd = ref(false);
 const searchQuery = ref({ skip: 0, limit: 50, q: "" });
 const search = ref("");
 const showAddChannel = ref(route.query.focus == "add");
+
+const breadcrumb = ref([
+    { icon: "home", url: "/" },
+    { icon: "account_circle", url: "/channels", label: "Channels" }
+])
 
 const loadChannelCount = async () => {
     try {
@@ -77,6 +83,8 @@ watch(search, () => {
 <template>
 
     <ChannelAddDialog v-model:visible="showAddChannel" @channel-created="reset" />
+
+    <QuickBreadcrumb v-model="breadcrumb" />
 
     <h1 class="text-2xl">Channels</h1>
     <Skeleton height="12px" v-if="channelCount < 0" />
