@@ -3,11 +3,11 @@ import { onMounted, ref, watch } from 'vue';
 import Video from './Video.vue';
 import api from '@/services/api';
 
-const { asset, channels, hasChannelSelect, disableSearch } = defineProps(['asset', 'channels', 'hasChannelSelect', 'disableSearch']);
+const { asset, channels, hasChannelSelect, disableSearch, channel } = defineProps(['asset', 'channels', 'hasChannelSelect', 'disableSearch', 'channel']);
 
 const videos = ref([]);
 const isLoading = ref(true);
-const videoQuery = ref({ skip: 0, limit: 25, q: "", asset: asset || "", channel: "" });
+const videoQuery = ref({ skip: 0, limit: 25, q: "", asset: asset || "", channel: channel || "" });
 const channelValues = ref([]);
 const reachedEnd = ref(false);
 const currentChannel = ref({ label: "Any", value: "" });

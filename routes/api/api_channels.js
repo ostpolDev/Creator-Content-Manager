@@ -410,11 +410,16 @@ router.get("/fullinfo/:id", async (req, res, next) => {
             return newDuration[0].sum || 0;
         })
 
+        const memberCount = await GetCachedNumber(`C:${channel[0].id}-member_count`, async () => {
+            let memberCount = await knex("channel_members").where({channel: channel[0].id}).count("channel as CNT");
+            return memberCount[0].CNT;
+        })
+
         return res.status(200).json({success: true, channel: {
             ...channel[0],
             isAuthor: channel[0].added_by == req.user.id,
             canUpdate,
-            videoCount, commentCount,
+            videoCount, commentCount, memberCount,
             totalDuration: typeof totalDuration !== "undefined" ? totalDuration : 0
         }})
 

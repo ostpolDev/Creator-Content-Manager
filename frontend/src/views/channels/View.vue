@@ -7,11 +7,16 @@ import { useRouter } from 'vue-router';
 import { Duration } from 'luxon';
 import RouterIconButton from '@/components/RouterIconButton.vue';
 import ChannelInfoPanel from '@/components/channels/ChannelInfoPanel.vue';
+import modifyQueryParameter from '@/modules/routerHelpers';
+import VideoList from '@/components/VideoList.vue';
+import Comments from '@/components/Comments.vue';
 
 const baseBreadcrumb = [
     { icon: "home", url: "/" },
     { icon: "account_circle", url: "/channels", label: "Channels" }
 ]
+
+const TABS = ["videos", "comments", "members", "description"];
 
 const breadcrumb = ref([...baseBreadcrumb]);
 
@@ -19,6 +24,7 @@ const router = useRouter();
 
 const isLoading = ref(false);
 const channel = ref(null);
+const currentTab = ref(0);
 
 const loadChannel = async () => {
     isLoading.value = true;
@@ -59,6 +65,14 @@ watch(() => router.currentRoute.value.params.id, () => {
     loadChannel();
 }, { immediate: true })
 
+watch(() => router.currentRoute.value.query.tab, (val) => {
+    if (!val) {
+        currentTab.value = 0;
+    }
+    const index = TABS.indexOf(val);
+    currentTab.value = Math.max(0, Math.min(index, TABS.length - 1));
+}, { immediate: true });
+
 </script>
 
 <template>
@@ -90,6 +104,32 @@ watch(() => router.currentRoute.value.params.id, () => {
         
                 <pre v-if="channel.description" class="mt-2">{{ channel.description }}</pre>
                 <p v-else class="mt-2 text-gray-500">No channel description</p>
+
+                <Tabs lazy :value="currentTab" class="mt-4" @update:value="(e) => modifyQueryParameter(router, 'tab', TABS[e])">
+                    <TabList>
+                        <Tab :value="0" class="flex items-center">
+                            <span class="material-symbols-outlined">videocam</span> Videos <span v-if="channel.videoCount">({{ channel.videoCount.toLocaleString() }})</span>
+                        </Tab>
+                        <Tab :value="1" class="flex items-center">
+                            <span class="material-symbols-outlined">comment</span> Comments <span v-if="channel.commentCount != 0">({{ channel.commentCount.toLocaleString() }})</span>
+                        </Tab>
+                        <Tab :value="2" class="flex items-center">
+                            <span class="material-symbols-outlined">people</span> Members <span v-if="channel.memberCount != 0">({{ channel.memberCount.toLocaleString() }})</span>
+                        </Tab>
+                        <Tab :value="3" class="flex items-center">
+                            <span class="material-symbols-outlined">description</span> Description preset
+                        </Tab>
+                    </TabList>
+                    <TabPanels unstyled>
+                        <TabPanel :value="0" class="p-2">
+                            <VideoList class="mt-2" :channel="channel.id" />
+                        </TabPanel>
+                        <TabPanel :value="1" class="p-2">
+                            <Comments :target="`C:${channel.id}`" />
+                        </TabPanel>
+                    </TabPanels>
+                </Tabs>
+
             </main>
             <aside>
                 <div class="flex flex-wrap gap-2 mb-3 justify-between">
