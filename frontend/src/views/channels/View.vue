@@ -90,8 +90,21 @@ const deleteChannel = () => {
     })
 }
 
-const refreshChannel = () => {
+const refreshChannel = async () => {
+    isLoading.value = true;
+    try {
 
+        await api.post("/api/channels/refresh", {
+            channel: channel.value.id
+        })
+
+        await loadChannel();
+
+    } catch (e) {
+        window?.$emitter?.emit('toast', { error: e });
+    } finally {
+        isLoading.value = false;
+    }
 }
 
 watch(() => router.currentRoute.value.params.id, () => {
@@ -178,7 +191,7 @@ watch(() => router.currentRoute.value.query.tab, (val) => {
                     <Button icon-only v-tooltip="'Delete'" rounded outlined severity="danger" v-if="channel.isAuthor" @click="deleteChannel">
                         <span class="material-symbols-outlined">delete</span>
                     </Button>
-                    <Button icon-only v-tooltip="'Refresh data'" rounded outlined severity="secondary" v-if="channel.isAuthor" @click="refreshChannel()">
+                    <Button icon-only v-tooltip="'Refresh data'" rounded outlined severity="secondary" v-if="channel.isAuthor" @click="refreshChannel()" :disabled="!channel.canUpdate">
                         <span class="material-symbols-outlined">refresh</span>
                     </Button>
                 </div>
