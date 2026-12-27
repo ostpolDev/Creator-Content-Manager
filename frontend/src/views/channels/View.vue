@@ -45,7 +45,7 @@ const loadChannel = async () => {
             icon: "account_circle", url: `/channels/view/${encodeURIComponent(channel.value.handle || channel.value.id)}`, label: channel.value.name
         }]
 
-        document.title = `${DEFAULT_TITLE} - ${channel.value.title}`;
+        document.title = `${DEFAULT_TITLE} - ${channel.value.name}`;
 
     } catch (e) {
         window?.$emitter?.emit('toast', { error: e });

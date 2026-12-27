@@ -67,6 +67,19 @@ const removeAsset = async (id) => {
     }
 }
 
+const refreshVideo = async () => {
+    isLoading.value = true;
+    try {
+
+        await api.post("/api/videos/refresh", { id: video.value.id });
+        loadVideo();
+
+    } catch (e) {
+        window?.$emitter?.emit('toast', { error: e });
+        isLoading.value = false;
+    }
+}
+
 watch(() => router.currentRoute.value.params.id, () => {
     loadVideo();
 }, { immediate: true })
@@ -165,6 +178,19 @@ watch(() => router.currentRoute.value.query.tab, (val) => {
 
         </section>
         <aside>
+            <div class="flex flex-wrap gap-2 mb-3 justify-between">
+                <RouterIconButton v-if="video.youtube_id" :rounded="true" :outlined="true" severity="secondary" :iconOnly="true" icon="link" target="_BLANK" :route="`https://youtube.com/watch?v=${video.youtube_id}`" :is-external="true" />
+                <RouterIconButton :rounded="true" :outlined="true" severity="secondary" :iconOnly="true" icon="folder" :route="`/channels/view/${encodeURIComponent(video.channel)}`" :is-external="true" />
+                <Button icon-only rounded outlined severity="danger" v-if="video.isAuthor" @click="deleteVideo" :disabled="!video.canUpdate">
+                    <span class="material-symbols-outlined">delete</span>
+                </Button>
+                <Button icon-only v-tooltip="'Refresh data'" rounded outlined severity="secondary" v-if="video.isAuthor" @click="refreshVideo()" :disabled="!video.canUpdate">
+                    <span class="material-symbols-outlined">refresh</span>
+                </Button>
+                <Button icon-only v-tooltip="'Edit'" rounded outlined severity="secondary" v-if="video.isAuthor" @click="editVideo">
+                    <span class="material-symbols-outlined">edit</span>
+                </Button>
+            </div>
             <VideoInfoPanel :video="video" />
         </aside>
     </section>
