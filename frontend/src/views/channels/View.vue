@@ -12,6 +12,7 @@ import VideoList from '@/components/videos/VideoList.vue';
 import Comments from '@/components/Comments.vue';
 import ChannelDescriptionPreset from '@/components/channels/ChannelDescriptionPreset.vue';
 import ChannelMembers from '@/components/channels/ChannelMembers.vue';
+import { useConfirm } from 'primevue/useconfirm';
 
 const baseBreadcrumb = [
     { icon: "home", url: "/" },
@@ -23,6 +24,7 @@ const TABS = ["videos", "comments", "members", "description"];
 const breadcrumb = ref([...baseBreadcrumb]);
 
 const router = useRouter();
+const confirm = useConfirm();
 
 const isLoading = ref(false);
 const channel = ref(null);
@@ -54,7 +56,38 @@ const createDuration = (seconds) => {
 }
 
 const deleteChannel = () => {
+    confirm.require({
+        message: "Deleting a channel cannot be undone!",
+        header: "Are you sure?",
+        rejectProps: {
+            label: "Cancel",
+            severity: "secondary",
+            outlined: true
+        },
+        acceptProps: {
+            label: "Delete",
+            severity: "danger",
+        },
+        accept: async () => {
+            if (!channel.value || !channel.value.id) {
+                window?.$emitter?.emit('toast', { severity: "error", msg: "No channel id was found!" });
+                return;
+            }
+            isLoading.value = true;
+            try {
 
+                await api.post("/api/channels/delete", {
+                    channel: channel.value.id
+                })
+
+                router.push({ name: "Channels" });
+            } catch (e) {
+                window?.$emitter?.emit('toast', { error: e });
+            } finally {
+                isLoading.value = false;
+            }
+        }
+    })
 }
 
 const refreshChannel = () => {
@@ -142,7 +175,7 @@ watch(() => router.currentRoute.value.query.tab, (val) => {
                     <RouterIconButton :rounded="true" :outlined="true" severity="secondary" :iconOnly="true" icon="link" target="_BLANK" :route="`https://youtube.com/${channel.handle || channel.id}`" :is-external="true" />
                     <RouterIconButton v-tooltip="'Videos'" :rounded="true" :outlined="true" :iconOnly="true" severity="secondary" icon="videocam" :route="`/videos?channel=${encodeURIComponent(channel.id)}`" />
                     <RouterIconButton v-tooltip="'Resources'" :rounded="true" :outlined="true" :iconOnly="true" severity="secondary" icon="videocam" :route="`/resources?channel=${encodeURIComponent(channel.id)}`" />
-                    <Button icon-only v-tooltip="'Delete'" rounded outlined severity="danger" v-if="channel.isAuthor" @click="deleteChannel()">
+                    <Button icon-only v-tooltip="'Delete'" rounded outlined severity="danger" v-if="channel.isAuthor" @click="deleteChannel">
                         <span class="material-symbols-outlined">delete</span>
                     </Button>
                     <Button icon-only v-tooltip="'Refresh data'" rounded outlined severity="secondary" v-if="channel.isAuthor" @click="refreshChannel()">
