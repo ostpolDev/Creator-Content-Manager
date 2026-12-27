@@ -54,7 +54,8 @@ const router = createRouter({
         {
             path: "/channels",
             name: "Channels",
-            component: () => import("@/views/channels/Index.vue")
+            component: () => import("@/views/channels/Index.vue"),
+            meta: { title: "Channels" }
         },
         {
             path: "/channels/view/:id",
@@ -64,7 +65,8 @@ const router = createRouter({
         {
             path: "/videos",
             name: "Videos",
-            component: () => import("@/views/videos/Index.vue")
+            component: () => import("@/views/videos/Index.vue"),
+            meta: { title: "Videos" }
         },
         {
             path: "/videos/view/:id",

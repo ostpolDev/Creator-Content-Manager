@@ -5,6 +5,7 @@ import QuickBreadcrumb from '@/components/QuickBreadcrumb.vue';
 import AddAssetDialog from '@/components/videos/AddAssetDialog.vue';
 import VideoInfoPanel from '@/components/videos/VideoInfoPanel.vue';
 import modifyQueryParameter from '@/modules/routerHelpers';
+import { DEFAULT_TITLE } from '@/router';
 import api from '@/services/api';
 import { ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
@@ -40,6 +41,8 @@ const loadVideo = async () => {
             { icon: "videocam", url: "/videos", label: "Videos" },
             { icon: "videocam", url: `/videos/view/${encodeURIComponent(video.value.id)}`, label: video.value.title }
         ]
+
+        document.title = `${DEFAULT_TITLE} - ${video.value.title}`;
 
     } catch (e) {
         window?.$emitter?.emit('toast', { error: e });

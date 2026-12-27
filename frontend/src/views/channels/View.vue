@@ -13,6 +13,7 @@ import Comments from '@/components/Comments.vue';
 import ChannelDescriptionPreset from '@/components/channels/ChannelDescriptionPreset.vue';
 import ChannelMembers from '@/components/channels/ChannelMembers.vue';
 import { useConfirm } from 'primevue/useconfirm';
+import { DEFAULT_TITLE } from '@/router';
 
 const baseBreadcrumb = [
     { icon: "home", url: "/" },
@@ -43,6 +44,8 @@ const loadChannel = async () => {
         breadcrumb.value = [...baseBreadcrumb, {
             icon: "account_circle", url: `/channels/view/${encodeURIComponent(channel.value.handle || channel.value.id)}`, label: channel.value.name
         }]
+
+        document.title = `${DEFAULT_TITLE} - ${channel.value.title}`;
 
     } catch (e) {
         window?.$emitter?.emit('toast', { error: e });
