@@ -10,23 +10,15 @@ const { video } = defineProps(['video']);
         <Card class="w-full overflow-hidden card">
             <template #header>
                 <div class="relative">
-                    <img :src="video.thumbnail_url" :alt="video.title" class="w-full max-h-42 object-over">
-                    <div class="flex items-center gap-2 mt-4 buttons">
-                        <Button severity="secondary" as-child v-slot="slotProps">
-                            <RouterLink :to="`/videos/view/${encodeURIComponent(video.id)}`" :class="`${slotProps.class} flex-1`">
-                                <span class="material-symbols-outlined">visibility</span>
-                                View
-                            </RouterLink>
-                        </Button>
-                        <Button severity="secondary" class="flex-1">
-                            <span class="material-symbols-outlined">info</span>
-                            Info
-                        </Button>
-                    </div>
+                    <RouterLink :to="`/videos/view/${encodeURIComponent(video.id)}`">
+                        <img :src="video.thumbnail_url" :alt="video.title" class="w-full max-h-42 object-over">
+                    </RouterLink>
                 </div>
             </template>
             <template #title>
-                <p class="font-bold">{{ video.title }}</p>
+                <RouterLink :to="`/videos/view/${encodeURIComponent(video.id)}`">
+                    <p class="font-bold">{{ video.title }}</p>
+                </RouterLink>
                 <p class="text-xs">
                     <RouterLink :to="`/channels/view/${encodeURIComponent(video.channel_id)}`">
                         {{ video.channel_name }}
@@ -39,23 +31,7 @@ const { video } = defineProps(['video']);
 </template>
 
 <style scoped>
-.buttons {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -100%);
-}
-
-.card:not(:hover) .buttons {
-    display: none;
-}
-
 .cardWrapper {
     padding: 5px;
 }
-
-.card:hover img {
-    filter: brightness(0.5) blur(2px);
-}
-
 </style>
