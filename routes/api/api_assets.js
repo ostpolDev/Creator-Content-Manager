@@ -299,6 +299,7 @@ router.get("/list", async (req, res, next) => {
         let playlistMode = req.query.playlistMode;
         let referenceException = req.query.referenceException;
         let video = req.query.video;
+        let mode = req.query.mode || "exclude";
 
         let sort = req.query.sort;
         let order = req.query.order;
@@ -412,14 +413,27 @@ router.get("/list", async (req, res, next) => {
                     return res.status(400).json({ success: false, msg: "Invalid playlist mode", modes: PLAYLIST_MODES, playlistMode });
             }
         } else if (video) {
-            assetQuery = knex("video_assets").where({video})
-                .innerJoin("assets", "assets.id", "=", "video_assets.asset")
-                .innerJoin("users", "users.id", "=", "assets.added_by")
-                .leftOuterJoin("asset_likes", (f) => {
-                    f.on("asset_likes.asset", "=", "assets.id")
-                    .andOn("asset_likes.user", "=", req.user.id)
-                })
-                .offset(skip).limit(limit).select(select);
+            select.push("asset_likes.asset as like_id");
+            if (mode == "include") {
+                assetQuery = knex("assets")
+                    .innerJoin("users", "users.id", "=", "assets.added_by")
+                    .leftOuterJoin("asset_likes", (f) => {
+                        f.on("asset_likes.asset", "=", "assets.id")
+                        .andOn("asset_likes.user", "=", req.user.id)
+                    })
+                    .offset(skip).limit(limit).select(...select, 
+                        knex.raw("EXISTS (SELECT 1 FROM video_assets WHERE video_assets.video = ? AND video_assets.asset = assets.id) AS exists_in_video", video)
+                    );
+            } else {
+                assetQuery = knex("video_assets").where({video})
+                    .innerJoin("assets", "assets.id", "=", "video_assets.asset")
+                    .innerJoin("users", "users.id", "=", "assets.added_by")
+                    .leftOuterJoin("asset_likes", (f) => {
+                        f.on("asset_likes.asset", "=", "assets.id")
+                        .andOn("asset_likes.user", "=", req.user.id)
+                    })
+                    .offset(skip).limit(limit).select(select);
+            }
         } else {
             select.push("asset_likes.asset as like_id");
             assetQuery = knex("assets")

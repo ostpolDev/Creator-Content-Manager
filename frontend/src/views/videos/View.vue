@@ -1,6 +1,8 @@
 <script setup>
+import AssetList from '@/components/assets/AssetList.vue';
 import Comments from '@/components/Comments.vue';
 import QuickBreadcrumb from '@/components/QuickBreadcrumb.vue';
+import AddAssetDialog from '@/components/videos/AddAssetDialog.vue';
 import VideoInfoPanel from '@/components/videos/VideoInfoPanel.vue';
 import modifyQueryParameter from '@/modules/routerHelpers';
 import api from '@/services/api';
@@ -21,6 +23,7 @@ const baseBreadcrumb = [
 ]
 
 const breadcrumb = ref([...baseBreadcrumb]);
+const showAddAssets = ref(false);
 
 const loadVideo = async () => {
     isLoading.value = true;
@@ -42,6 +45,22 @@ const loadVideo = async () => {
         window?.$emitter?.emit('toast', { error: e });
     } finally {
         isLoading.value = false;
+    }
+}
+
+const removeAsset = async (id) => {
+    try {
+
+        await api.post("/api/videos/modifyAsset", {
+            video: video.value.id,
+            mode: "remove",
+            asset: id
+        })
+
+        window.$emitter.emit('refresh_assets', "video-assets")
+
+    } catch (e) {
+        window?.$emitter?.emit('toast', { error: e });
     }
 }
 
@@ -119,7 +138,18 @@ watch(() => router.currentRoute.value.query.tab, (val) => {
                         </div>
                     </TabPanel>
                     <TabPanel :value="1" class="p-2">
-
+                        <AddAssetDialog v-model:visible="showAddAssets" :video-id="video.id" />
+                        <Button outlined class="my-2" @click="showAddAssets = !showAddAssets">
+                            <span class="material-symbols-outlined">add</span>
+                            Add assets
+                        </Button>
+                        <AssetList :has-load-more="true" :limit="50" :filterable="true" :sortable="true" :searchable="true" :video="video.id" uid="video-assets">
+                            <template #actions="{ asset }">
+                                <Button icon-only size="small" severity="secondary" outlined @click="removeAsset(asset.id)" v-tooltip="'Remove from video'">
+                                    <span class="material-symbols-outlined">remove</span>
+                                </Button>
+                            </template>
+                        </AssetList>
                     </TabPanel>
                     <TabPanel :value="2" class="p-2">
                         <Comments :target="`V:${video.id}`" />

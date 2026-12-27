@@ -7,8 +7,15 @@ import { onMounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import DateTimeString from '../DateTimeString.vue';
 
-const { searchParam, sortField, sortOrder, hasLoadMore, limit, filterable, sortable, searchable, userid, autofocusSearch, reference, batch, video } = defineProps([
-    'searchParam', 'sortField', 'sortOrder', 'hasLoadMore', 'limit', 'filterable', 'sortable', 'searchable', 'userid', 'autofocusSearch', 'reference', 'batch', 'video'
+const { searchParam, sortField, sortOrder, 
+        hasLoadMore, limit, filterable, sortable, 
+        searchable, userid, autofocusSearch, 
+        reference, batch, video, uid, mode
+    } = defineProps([
+    'searchParam', 'sortField', 'sortOrder', 'hasLoadMore', 
+    'limit', 'filterable', 'sortable', 'searchable', 
+    'userid', 'autofocusSearch', 'reference', 
+    'batch', 'video', 'uid', 'mode'
 ]);
 
 const router = useRouter();
@@ -26,7 +33,8 @@ const searchQuery = ref({
     type: userid ? 'user' : "",
     reference: reference || "",
     batch: batch || "",
-    video: video || ""
+    video: video || "",
+    mode: mode || ""
 })
 const reachedEnd = ref(false);
 const editingRows = ref([]);
@@ -98,7 +106,8 @@ const performSearch = async (append) => {
         type: searchQuery.value.type,
         reference: searchQuery.value.reference || "",
         batch: searchQuery.value.batch || "",
-        video: searchQuery.value.video || ""
+        video: searchQuery.value.video || "",
+        mode: searchQuery.value.mode || ""
     });
 
     if (userid) {
@@ -128,8 +137,10 @@ const onSort = (data) => {
 onMounted(() => {
     updateRouterQueryType();
 
-    window?.$emitter?.on("refresh_assets", () => {
-        performSearch()
+    window?.$emitter?.on("refresh_assets", (id) => {
+        if (!id || id == uid) {
+            performSearch()
+        }
     })
 
     performSearch();
@@ -263,6 +274,7 @@ const preview = (id, type) => {
                         <span class="material-symbols-outlined animate-spin" v-if="column.data.loading">progress_activity</span>
                         <span class="material-symbols-outlined" v-else>{{ column.data.liked ? 'star_shine' : 'star' }}</span>
                     </Button>
+                    <slot name="actions" :asset="column.data"></slot>
                 </div>
             </template>
         </Column>
