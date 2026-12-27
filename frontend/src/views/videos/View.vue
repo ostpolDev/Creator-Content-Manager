@@ -1,6 +1,7 @@
 <script setup>
 import Comments from '@/components/Comments.vue';
 import QuickBreadcrumb from '@/components/QuickBreadcrumb.vue';
+import VideoInfoPanel from '@/components/videos/VideoInfoPanel.vue';
 import modifyQueryParameter from '@/modules/routerHelpers';
 import api from '@/services/api';
 import { ref, watch } from 'vue';
@@ -118,7 +119,7 @@ watch(() => router.currentRoute.value.query.tab, (val) => {
                         </div>
                     </TabPanel>
                     <TabPanel :value="1" class="p-2">
-                        
+
                     </TabPanel>
                     <TabPanel :value="2" class="p-2">
                         <Comments :target="`V:${video.id}`" />
@@ -131,7 +132,7 @@ watch(() => router.currentRoute.value.query.tab, (val) => {
 
         </section>
         <aside>
-
+            <VideoInfoPanel :video="video" />
         </aside>
     </section>
 </template>
