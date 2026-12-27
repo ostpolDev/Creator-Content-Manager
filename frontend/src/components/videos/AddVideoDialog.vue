@@ -3,6 +3,8 @@ import api from '@/services/api';
 import { computed, onMounted, ref } from 'vue';
 import UserSelect from '../users/UserSelect.vue';
 
+const emit = defineEmits(['created']);
+
 const isShown = defineModel("visible");
 const isLoading = ref(false);
 const channels = ref([]);
@@ -59,6 +61,30 @@ const removeEditor = (id) => {
     }
 }
 
+const addVideo = async () => {
+    isLoading.value = true;
+
+    try {
+
+        const res = await api.post("/api/videos/add", {
+            channel: selectedChannel.value.value,
+            id: youtubeId.value,
+            starring: starring.value.map(x => x.username),
+            editors: editors.value.map(x => x.username),
+            name: title.value,
+            plannedReleaseDate: releaseDate.value
+        });
+
+        emit('created', res.data.video);
+        isShown.value = false;
+
+    } catch (e) {
+        window?.$emitter?.emit('toast', { error: e });
+    } finally {
+        isLoading.value = false;
+    }
+}
+
 onMounted(() => {
     loadChannels();
 })
@@ -82,7 +108,7 @@ onMounted(() => {
 
         <div class="flex flex-col gap-1.5 mx-auto w-full mt-4">
             <Label for="add-title-input">Video title</Label>
-            <InputText id="add-title-input" v-model="title" placeholder="R_FQU4KzN7A" :disabled="!!youtubeId" />
+            <InputText id="add-title-input" v-model="title" placeholder="Video title" :disabled="!!youtubeId" />
             <small class="text-gray-500 text-xs">Use this if your video isn't on YouTube yet. This will be overridden once you add the YouTube link.</small>
         </div>
 
@@ -102,7 +128,7 @@ onMounted(() => {
         </div>
         
         <div class="flex gap-2 mt-4">
-            <Button outlined :disabled="submitDisabled">
+            <Button outlined :disabled="submitDisabled" @click="addVideo">
                 <span class="material-symbols-outlined animate-spin" v-if="isLoading">progress_activity</span>
                 <span class="material-symbols-outlined" v-else>add</span>
                 Add

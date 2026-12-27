@@ -38,7 +38,7 @@ watch(() => router.currentRoute.value.query.focus, (val) => {
 </script>
 
 <template>
-    <AddVideoDialog v-model:visible="showAddVideo" />
+    <AddVideoDialog v-model:visible="showAddVideo" @created="(id) => router.push(`/videos/view/${encodeURIComponent(id)}`)" />
 
     <h1 class="text-2xl">Videos</h1>
     <Skeleton height="12px" v-if="videoCount < 0" />
