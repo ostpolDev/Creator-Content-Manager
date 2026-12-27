@@ -61,6 +61,11 @@ const router = createRouter({
             name: "View Channel",
             component: () => import("@/views/channels/View.vue")
         },
+        {
+            path: "/videos",
+            name: "Videos",
+            component: () => import("@/views/videos/Index.vue")
+        },
 
         {
             path: "/login",

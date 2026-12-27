@@ -18,7 +18,7 @@ const loadChannels = async () => {
 
     try {
 
-        const res = await api.get('/api/channels/list');
+        const res = await api.get('/api/channels/list');        
         formatChannels(res.data.items);
 
     } catch (e) {
@@ -62,10 +62,14 @@ const formatChannels = (c) => {
             label: "Any",
             value: ""
         },
-        ...c.map(x => ({
-        label: x.name,
-        value: x.id
-    }))];
+        ...c.map(x => (
+            {
+                label: x.name,
+                value: x.id
+            }
+        ))];
+
+    selectDefaultChannel();
 }
 
 const updateChannel = () => {
@@ -83,11 +87,19 @@ const performSearch = () => {
     }, 500)
 }
 
+const selectDefaultChannel = () => {
+    if (!channel) return;
+    const i = channelValues.value.findIndex(x => x.value == channel);
+    if (i !== -1) {
+        currentChannel.value = channelValues.value[i];
+    }
+}
+
 watch(searchValue, () => performSearch());
 
 onMounted(async () => {
-    await loadVideos();
-    if (hasChannelSelect && !channelValues.value) {
+    await loadVideos();    
+    if (hasChannelSelect && (!channelValues.value || channelValues.value.length == 0)) {
         loadChannels();
     } else if (hasChannelSelect && channels) {
         formatChannels(channels);
@@ -97,32 +109,30 @@ onMounted(async () => {
 </script>
 
 <template>
-    <BlockUI :blocked="isLoading">
-        <div class="flex mb-2 gap-2" v-if="!disableSearch || hasChannelSelect">
-            <div class="flex flex-col gap-1.5 mx-auto w-full max-w-[33%]" v-if="hasChannelSelect">
-                <Label for="channel-select">Channel</Label>
-                <Select id="channel-select" v-model="currentChannel" :options="channelValues" v-if="hasChannelSelect" option-label="label" filter filterBy="label" checkmark placeholder="Select a channel" fluid @update:modelValue="updateChannel" />
-            </div>
-            <div class="flex flex-col gap-1 5 mx-auto w-full" v-if="!disableSearch">
-                <Label for="video-search">Search</Label>
-                <IconField>
-                    <InputIcon>
-                        <span class="material-symbols-outlined">search</span>
-                    </InputIcon>
-                    <InputText v-model="searchValue" placeholder="Search..." fluid />
-                </IconField>
-            </div>
+    <div class="flex mb-2 gap-2" v-if="!disableSearch || hasChannelSelect">
+        <div class="flex flex-col gap-1.5 mx-auto w-full max-w-[33%]" v-if="hasChannelSelect">
+            <Label for="channel-select">Channel</Label>
+            <Select id="channel-select" v-model="currentChannel" :options="channelValues" v-if="hasChannelSelect" option-label="label" filter filterBy="label" checkmark placeholder="Select a channel" fluid @update:modelValue="updateChannel" />
         </div>
-        <div class="flex flex-wrap my-2">
-            <p v-if="!videos || videos.length == 0" class="my-2">No videos found</p>
-            <Video v-for="video in videos" :key="video.id" :video="video" />
+        <div class="flex flex-col gap-1 5 mx-auto w-full" v-if="!disableSearch">
+            <Label for="video-search">Search</Label>
+            <IconField>
+                <InputIcon>
+                    <span class="material-symbols-outlined">search</span>
+                </InputIcon>
+                <InputText v-model="searchValue" placeholder="Search..." fluid />
+            </IconField>
         </div>
-        <Button :disabled="isLoading || reachedEnd" @click="loadVideos(true)">
-            <span class="material-symbols-outlined animate-spin" v-if="isLoading">progress_activity</span>
-            <span class="material-symbols-outlined" v-else>add</span>
-            <span>{{ reachedEnd ? 'End reached' : 'Load more' }}</span>
-        </Button>
-    </BlockUI>
+    </div>
+    <div class="flex flex-wrap my-2">
+        <p v-if="!videos || videos.length == 0" class="my-2">No videos found</p>
+        <Video v-for="video in videos" :key="video.id" :video="video" />
+    </div>
+    <Button :disabled="isLoading || reachedEnd" @click="loadVideos(true)">
+        <span class="material-symbols-outlined animate-spin" v-if="isLoading">progress_activity</span>
+        <span class="material-symbols-outlined" v-else>add</span>
+        <span>{{ reachedEnd ? 'End reached' : 'Load more' }}</span>
+    </Button>
 </template>
 
 <style scoped>
