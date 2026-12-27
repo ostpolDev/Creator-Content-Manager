@@ -11,6 +11,7 @@ import modifyQueryParameter from '@/modules/routerHelpers';
 import VideoList from '@/components/VideoList.vue';
 import Comments from '@/components/Comments.vue';
 import ChannelDescriptionPreset from '@/components/channels/ChannelDescriptionPreset.vue';
+import ChannelMembers from '@/components/channels/ChannelMembers.vue';
 
 const baseBreadcrumb = [
     { icon: "home", url: "/" },
@@ -49,9 +50,7 @@ const loadChannel = async () => {
 }
 
 const createDuration = (seconds) => {
-    let  a = Duration.fromObject({ seconds: seconds || 0 }).shiftTo('hours', 'minutes', 'seconds').toHuman();
-    console.log(a);
-    return a;
+    return Duration.fromObject({ seconds: seconds || 0 }).shiftTo('hours', 'minutes', 'seconds').toHuman();
 }
 
 const deleteChannel = () => {
@@ -127,6 +126,9 @@ watch(() => router.currentRoute.value.query.tab, (val) => {
                         </TabPanel>
                         <TabPanel :value="1" class="p-2">
                             <Comments :target="`C:${channel.id}`" />
+                        </TabPanel>
+                        <TabPanel :value="2" class="p-2">
+                            <ChannelMembers :channel-id="channel.id" />
                         </TabPanel>
                         <TabPanel :value="3" class="p-2">
                             <ChannelDescriptionPreset :channel-id="channel.id" />
