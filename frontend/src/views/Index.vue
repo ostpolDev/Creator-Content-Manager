@@ -1,7 +1,7 @@
 <script setup>
 import AssetList from '@/components/assets/AssetList.vue';
 import RouterIconButton from '@/components/RouterIconButton.vue';
-import Video from '@/components/Video.vue';
+import Video from '@/components/videos/Video.vue';
 import api from '@/services/api';
 import { useAuthStore } from '@/stores/auth';
 import { onMounted, ref } from 'vue';

@@ -6,7 +6,7 @@ import AssetPlaylists from '@/components/assets/AssetPlaylists.vue';
 import AssetReferences from '@/components/assets/AssetReferences.vue';
 import Comments from '@/components/Comments.vue';
 import RouterIconButton from '@/components/RouterIconButton.vue';
-import VideoList from '@/components/VideoList.vue';
+import VideoList from '@/components/videos/VideoList.vue';
 import { openPlaylistModal, toURL } from '@/modules/helpers';
 import modifyQueryParameter from '@/modules/routerHelpers';
 import api from '@/services/api';

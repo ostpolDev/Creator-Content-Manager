@@ -1,14 +1,13 @@
 <script setup>
 import api from '@/services/api';
 import { onMounted, ref } from 'vue';
+import UserSelect from '../users/UserSelect.vue';
 
 
 const { channelId } = defineProps(['channelId']);
 
 const members = ref([]);
 const isLoading = ref(true);
-const search = ref("");
-const searchItems = ref([]);
 
 const ACCESS_LEVELS = ["Creator", "Default", "Content manager"];
 
@@ -24,45 +23,6 @@ const loadMembers = async () => {
         window?.$emitter?.emit('toast', { error: e });
     } finally {
         isLoading.value = false;
-    }
-}
-
-const performSearch = async () => {
-    try {
-        
-        const params = new URLSearchParams({
-            limit: 25,
-            q: search.value,
-            channel: channelId
-        })
-        const res = await api.get(`/api/users/list?${params.toString()}`);
-
-        searchItems.value = res.data.items;
-
-    } catch (e) {
-        window?.$emitter?.emit('toast', { error: e });
-    }
-}
-
-const onSelected = async () => {
-    if (typeof search.value !== 'object') {
-        return;
-    }
-
-    try {
-
-        await api.post("/api/channels/modifyMember", {
-            channel: channelId,
-            user: search.value.username,
-            mode: "add"
-        })
-
-        loadMembers();
-
-        search.value = '';
-
-    } catch (e) {
-        window?.$emitter?.emit('toast', { error: e });
     }
 }
 
@@ -91,6 +51,26 @@ const removeMember = async (username) => {
     }
 }
 
+const addMember = async (user) => {
+    isLoading.value = true;
+
+    try {
+
+        await api.post("/api/channels/modifyMember", {
+            channel: channelId,
+            user: user.username,
+            mode: "add"
+        })
+
+        loadMembers();
+
+    } catch (e) {
+        window?.$emitter?.emit('toast', { error: e });
+    } finally {
+        isLoading.value = false;
+    }
+}
+
 onMounted(() => {
     loadMembers();
 })
@@ -98,12 +78,7 @@ onMounted(() => {
 </script>
 
 <template>
-    <IconField class="my-4">
-        <InputIcon>
-            <span class="material-symbols-outlined">search</span>
-        </InputIcon>
-        <AutoComplete fluid v-model="search" :suggestions="searchItems" @complete="performSearch" placeholder="Search for new members..." option-label="display_name" @change="onSelected" />
-    </IconField>
+    <UserSelect :channel-id="channelId" placeholder="Search for new members" @on-selected="addMember" :remove-on-selected="true" />
 
     <DataTable :value="members" :loading="isLoading" lazy table-style="min-width: 50rem" data-key="id" class="my-2">
         <Column header="User">

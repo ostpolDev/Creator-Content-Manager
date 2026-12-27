@@ -8,7 +8,7 @@ import { Duration } from 'luxon';
 import RouterIconButton from '@/components/RouterIconButton.vue';
 import ChannelInfoPanel from '@/components/channels/ChannelInfoPanel.vue';
 import modifyQueryParameter from '@/modules/routerHelpers';
-import VideoList from '@/components/VideoList.vue';
+import VideoList from '@/components/videos/VideoList.vue';
 import Comments from '@/components/Comments.vue';
 import ChannelDescriptionPreset from '@/components/channels/ChannelDescriptionPreset.vue';
 import ChannelMembers from '@/components/channels/ChannelMembers.vue';
