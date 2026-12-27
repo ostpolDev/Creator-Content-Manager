@@ -98,9 +98,11 @@ async function GetVideoInfo(id, knex, customProps) {
             }
         })
         let json = await result.json();
+        console.log(fullURL);
+                
 
         if (!json.items || json.items.length <= 0) {
-            logger.error(`Failed to find video`);
+            logger.error(`Failed to find video: ${id}`);
             return null;
         }
 

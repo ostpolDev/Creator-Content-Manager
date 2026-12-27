@@ -3,6 +3,7 @@ import AssetList from '@/components/assets/AssetList.vue';
 import Comments from '@/components/Comments.vue';
 import QuickBreadcrumb from '@/components/QuickBreadcrumb.vue';
 import AddAssetDialog from '@/components/videos/AddAssetDialog.vue';
+import AddVideoDialog from '@/components/videos/AddVideoDialog.vue';
 import VideoInfoPanel from '@/components/videos/VideoInfoPanel.vue';
 import modifyQueryParameter from '@/modules/routerHelpers';
 import { DEFAULT_TITLE } from '@/router';
@@ -27,6 +28,7 @@ const baseBreadcrumb = [
 
 const breadcrumb = ref([...baseBreadcrumb]);
 const showAddAssets = ref(false);
+const showVideoEdit = ref(false);
 
 const loadVideo = async () => {
     isLoading.value = true;
@@ -137,6 +139,8 @@ watch(() => router.currentRoute.value.query.tab, (val) => {
     </div>
 
     <section v-else class="wrapper">
+        <AddVideoDialog v-model:visible="showVideoEdit" v-model:video="video" />
+
         <section>
             <h1 class="text-2xl">{{ video.title }}</h1>
             <p class="text-xs text-gray-500" v-if="video.members">
@@ -224,7 +228,7 @@ watch(() => router.currentRoute.value.query.tab, (val) => {
                 <Button icon-only v-tooltip="'Refresh data'" rounded outlined severity="secondary" v-if="video.isAuthor" @click="refreshVideo()" :disabled="!video.canUpdate">
                     <span class="material-symbols-outlined">refresh</span>
                 </Button>
-                <Button icon-only v-tooltip="'Edit'" rounded outlined severity="secondary" v-if="video.isAuthor" @click="editVideo">
+                <Button icon-only v-tooltip="'Edit'" rounded outlined severity="secondary" v-if="video.isAuthor" @click="showVideoEdit = !showVideoEdit">
                     <span class="material-symbols-outlined">edit</span>
                 </Button>
             </div>

@@ -381,10 +381,10 @@ router.post("/edit/:id", async (req, res, next) => {
             plannedRelease = new Date(plannedRelease)
         }
         
-        if (editors) {
+        if (editors && typeof editors === 'string') {
             editors = JSON.parse(editors);
         }
-        if (starring) {
+        if (starring && typeof starring === 'string') {
             starring = JSON.parse(starring);
         }
 
@@ -400,6 +400,7 @@ router.post("/edit/:id", async (req, res, next) => {
             .select([
                 "videos.id", "videos.channel", "videos.youtube_id", "videos.title"
             ])
+        
 
         if (req.user.level != -1) {
             let channelCheck = await knex("channel_members").where({user: req.user.id, channel: video[0].channel}).limit(1);
