@@ -7,10 +7,12 @@ import VideoInfoPanel from '@/components/videos/VideoInfoPanel.vue';
 import modifyQueryParameter from '@/modules/routerHelpers';
 import { DEFAULT_TITLE } from '@/router';
 import api from '@/services/api';
+import { useConfirm } from 'primevue/useconfirm';
 import { ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 
 const router = useRouter();
+const confirm = useConfirm();
 
 const video = ref(null);
 const isLoading = ref(true);
@@ -78,6 +80,41 @@ const refreshVideo = async () => {
         window?.$emitter?.emit('toast', { error: e });
         isLoading.value = false;
     }
+}
+
+const deleteVideo = () => {
+    confirm.require({
+        message: "Deleting a video cannot be undone!",
+        header: "Are you sure?",
+        rejectProps: {
+            label: "Cancel",
+            severity: "secondary",
+            outlined: true
+        },
+        acceptProps: {
+            label: "Delete",
+            severity: "danger",
+        },
+        accept: async () => {
+            if (!video.value || !video.value.id) {
+                window?.$emitter?.emit('toast', { severity: "error", msg: "No video id was found!" });
+                return;
+            }
+            isLoading.value = true;
+            try {
+
+                await api.post("/api/videos/delete", {
+                    video: video.value.id
+                })
+
+                router.push({ name: "Videos" });
+            } catch (e) {
+                window?.$emitter?.emit('toast', { error: e });
+            } finally {
+                isLoading.value = false;
+            }
+        }
+    })
 }
 
 watch(() => router.currentRoute.value.params.id, () => {
@@ -181,7 +218,7 @@ watch(() => router.currentRoute.value.query.tab, (val) => {
             <div class="flex flex-wrap gap-2 mb-3 justify-between">
                 <RouterIconButton v-if="video.youtube_id" :rounded="true" :outlined="true" severity="secondary" :iconOnly="true" icon="link" target="_BLANK" :route="`https://youtube.com/watch?v=${video.youtube_id}`" :is-external="true" />
                 <RouterIconButton :rounded="true" :outlined="true" severity="secondary" :iconOnly="true" icon="folder" :route="`/channels/view/${encodeURIComponent(video.channel)}`" :is-external="true" />
-                <Button icon-only rounded outlined severity="danger" v-if="video.isAuthor" @click="deleteVideo" :disabled="!video.canUpdate">
+                <Button icon-only rounded outlined severity="danger" v-if="video.isAuthor" @click="deleteVideo">
                     <span class="material-symbols-outlined">delete</span>
                 </Button>
                 <Button icon-only v-tooltip="'Refresh data'" rounded outlined severity="secondary" v-if="video.isAuthor" @click="refreshVideo()" :disabled="!video.canUpdate">
