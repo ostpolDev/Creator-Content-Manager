@@ -4,6 +4,7 @@ const { randomUUID } = require('crypto');
 const logger = require('../../modules/logger');
 const { UnzipString } = require('../../modules/textHelpers');
 const { ParseLegalText } = require('../../modules/assetHelpers');
+const { GetCachedNumber } = require('../../modules/numberCache');
 
 const router = require('express').Router();
 
@@ -678,6 +679,23 @@ router.post("/delete", async (req, res, next) => {
         await knex("videos").where({id: video[0].id}).limit(1).delete();
 
         return res.status(200).json({success: true});
+
+    } catch (e) {
+        return next(e);
+    }
+})
+
+router.get("/count", async (req, res, next) => {
+    try {
+        
+        const videoCount = await GetCachedNumber(`${req.user.id}-video_count`, async () => {
+            let videoCount = await knex("videos").whereNotNull("channel_members.channel").andWhere({"channel_members.user": req.user.id})
+                .leftJoin("channel_members", "channel_members.channel", "=", "videos.channel")
+                .count("videos.id as CNT");
+            return videoCount[0].CNT;
+        })
+
+        return res.status(200).json({ success: true, count: videoCount });
 
     } catch (e) {
         return next(e);
