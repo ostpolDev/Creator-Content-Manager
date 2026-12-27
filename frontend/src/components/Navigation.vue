@@ -165,7 +165,8 @@ const items = ref([
             },
             {
                 label: auth.user ? auth.user.display_name : "Profile",
-                icon: "person"
+                icon: "person",
+                route: auth.user ? `/users/view/${encodeURIComponent(auth.user.username)}` : ''
             },
             {
                 label: "Search",

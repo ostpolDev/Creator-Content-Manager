@@ -10,6 +10,7 @@ import ChannelInfoPanel from '@/components/channels/ChannelInfoPanel.vue';
 import modifyQueryParameter from '@/modules/routerHelpers';
 import VideoList from '@/components/VideoList.vue';
 import Comments from '@/components/Comments.vue';
+import ChannelDescriptionPreset from '@/components/channels/ChannelDescriptionPreset.vue';
 
 const baseBreadcrumb = [
     { icon: "home", url: "/" },
@@ -126,6 +127,9 @@ watch(() => router.currentRoute.value.query.tab, (val) => {
                         </TabPanel>
                         <TabPanel :value="1" class="p-2">
                             <Comments :target="`C:${channel.id}`" />
+                        </TabPanel>
+                        <TabPanel :value="3" class="p-2">
+                            <ChannelDescriptionPreset :channel-id="channel.id" />
                         </TabPanel>
                     </TabPanels>
                 </Tabs>

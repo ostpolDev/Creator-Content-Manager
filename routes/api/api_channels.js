@@ -283,7 +283,7 @@ router.post("/savePreset", async (req, res, next) => {
                     updated_at: new Date()
                 })
             } else {
-                await knex("channel_description").where({id: channelId}).limit(1).update({
+                await knex("channel_descriptions").where({id: channelId}).limit(1).update({
                     description: null,
                     compression: "none",
                     updated_at: new Date()
@@ -422,6 +422,32 @@ router.get("/fullinfo/:id", async (req, res, next) => {
             videoCount, commentCount, memberCount,
             totalDuration: typeof totalDuration !== "undefined" ? totalDuration : 0
         }})
+
+    } catch (e) {
+        return next(e);
+    }
+})
+
+router.get("/preset/:id", async (req, res, next) => {
+    const id = req.params.id;
+
+    try {
+
+        const channel = await knex("channel_members").where({"channel_members.channel": id, "channel_members.user": req.user.id})
+            .leftJoin("channel_descriptions", "channel_descriptions.id", "=", "channel_members.channel")
+            .select(["channel_members.channel", "channel_descriptions.*"]);
+
+        if (!channel[0]) {
+            return res.status(404).json({ success: false, msg: "Channel not found" });
+        }
+
+        let content = UnzipString(channel[0].description, channel[0].compression);
+
+        return res.status(200).json({
+            success: true,
+            description: content || "",
+            keywords: CHANNEL_KEYWORDS
+        })
 
     } catch (e) {
         return next(e);
