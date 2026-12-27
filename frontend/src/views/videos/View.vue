@@ -1,0 +1,155 @@
+<script setup>
+import Comments from '@/components/Comments.vue';
+import QuickBreadcrumb from '@/components/QuickBreadcrumb.vue';
+import modifyQueryParameter from '@/modules/routerHelpers';
+import api from '@/services/api';
+import { ref, watch } from 'vue';
+import { useRouter } from 'vue-router';
+
+const router = useRouter();
+
+const video = ref(null);
+const isLoading = ref(true);
+
+const TABS = ["description", "assets", "comments", "game"];
+const currentTab = ref(0);
+
+const baseBreadcrumb = [
+    { icon: "home", url: "/" },
+    { icon: "videocam", url: "/videos", label: "Videos" }
+]
+
+const breadcrumb = ref([...baseBreadcrumb]);
+
+const loadVideo = async () => {
+    isLoading.value = true;
+
+    try {
+
+        const res = await api.get(`/api/videos/fullinfo/${encodeURIComponent(router.currentRoute.value.params.id)}`);
+        video.value = res.data.video;
+
+        breadcrumb.value = [
+            { icon: "home", url: "/" },
+            { icon: "account_circle", url: "/channels", label: "Channels" },
+            { icon: "account_circle", url: `/channels/view/${encodeURIComponent(video.value.channel)}`, label: video.value.channel_name },
+            { icon: "videocam", url: "/videos", label: "Videos" },
+            { icon: "videocam", url: `/videos/view/${encodeURIComponent(video.value.id)}`, label: video.value.title }
+        ]
+
+    } catch (e) {
+        window?.$emitter?.emit('toast', { error: e });
+    } finally {
+        isLoading.value = false;
+    }
+}
+
+watch(() => router.currentRoute.value.params.id, () => {
+    loadVideo();
+}, { immediate: true })
+
+watch(() => router.currentRoute.value.query.tab, (val) => {
+    const i = TABS.indexOf(val);
+    currentTab.value = Math.max(0, Math.min(i, TABS.length - 1));
+}, { immediate: true });
+
+</script>
+
+<template>
+    <QuickBreadcrumb v-model="breadcrumb" />
+    
+    <div v-if="isLoading || !video">
+        <Skeleton height="24px" class="mb-2" />
+        <Skeleton />
+    </div>
+
+    <section v-else class="wrapper">
+        <section>
+            <h1 class="text-2xl">{{ video.title }}</h1>
+            <p class="text-xs text-gray-500" v-if="video.members">
+            <p v-if="video.members.findIndex(x => x.isStarring) != -1">Starring: <span class="links">
+                    <RouterLink v-for="member in video.members.filter(x => x.isStarring)"
+                        :to="`/users/view/${encodeURIComponent(member.username)}`" :key="member.id">
+                        {{ member.display_name }}</RouterLink>
+                </span></p>
+            <p v-if="video.members.findIndex(x => x.isEditor) != -1">Edited by: <span class="links">
+                    <RouterLink v-for="member in video.members.filter(x => x.isEditor)"
+                        :to="`/users/view/${encodeURIComponent(member.username)}`" :key="member.id">
+                        {{ member.display_name }}</RouterLink>
+                </span></p>
+            </p>
+
+            <div v-if="video.youtube_id">
+                <iframe class="my-4 w-full h-auto aspect-video" :src="`https://youtube.com/embed/${encodeURIComponent(video.youtube_id)}`" frameborder="0"></iframe>
+    
+                <div class="flex gap-2 flex-wrap justify-evenly items-center mb-10">
+                    <Tier label="Views" :number="video.views" />
+                    <Tier label="Likes" :number="video.likes" />
+                    <Tier label="Comments" :number="video.comments" />
+                </div>
+
+            </div>
+
+            <Tabs lazy :value="currentTab" @update:value="(e) => modifyQueryParameter(router, 'tab', TABS[e])">
+                <TabList>
+                    <Tab :value="0" class="flex items-center">
+                        <span class="material-symbols-outlined">description</span> Description
+                    </Tab>
+                    <Tab :value="1" class="flex items-center">
+                        <span class="material-symbols-outlined">folder</span> Assets <span v-if="video.assetCount != 0">({{ video.assetCount.toLocaleString() }})</span>
+                    </Tab>
+                    <Tab :value="2" class="flex items-center">
+                        <span class="material-symbols-outlined">comment</span> Comments <span v-if="video.assetCount != 0">({{ video.commentCount.toLocaleString() }})</span>
+                    </Tab>
+                    <Tab :value="3" class="flex items-center">
+                        <span class="material-symbols-outlined">sports_esports</span> Game
+                    </Tab>
+                </TabList>
+                <TabPanels unstyled>
+                    <TabPanel :value="0" class="p-2">
+                        <p v-if="!video.rendered_description" class="text-gray-500">This video does not have a description</p>
+                        <pre v-else style="white-space: wrap;" v-html="video.rendered_description" />
+
+                        <div class="flex items-center gap-2 mt-4 flex-wrap" v-if="video.tags">
+                            <span class="material-symbols-outlined">tag</span>
+                            <Tag severity="secondary" v-for="tag in video.tags.split(',').map(x => x.trim())">
+                                {{ tag }}
+                            </Tag>
+                        </div>
+                    </TabPanel>
+                    <TabPanel :value="1" class="p-2">
+                        
+                    </TabPanel>
+                    <TabPanel :value="2" class="p-2">
+                        <Comments :target="`V:${video.id}`" />
+                    </TabPanel>
+                    <TabPanel :value="3" class="p-2">
+                        <p>GAME</p>
+                    </TabPanel>
+                </TabPanels>
+            </Tabs>
+
+        </section>
+        <aside>
+
+        </aside>
+    </section>
+</template>
+
+<style scoped>
+.links > *:not(:last-child)::after {
+    content: ", ";
+}
+.links > a:hover {
+    text-decoration: underline;
+}
+.wrapper {
+    display: grid;
+    gap: 1em;
+    grid-template-columns: 4fr 1fr;
+
+    > * {
+        overflow: hidden;
+    }
+}
+</style>

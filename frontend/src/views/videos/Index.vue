@@ -1,4 +1,5 @@
 <script setup>
+import QuickBreadcrumb from '@/components/QuickBreadcrumb.vue';
 import RouterIconButton from '@/components/RouterIconButton.vue';
 import AddVideoDialog from '@/components/videos/AddVideoDialog.vue';
 import VideoList from '@/components/videos/VideoList.vue';
@@ -11,6 +12,11 @@ const router = useRouter();
 const channel = ref("");
 const videoCount = ref(-1);
 const showAddVideo = ref(false);
+
+const breadcrumb = ref([
+    { icon: "home", url: "/" },
+    { icon: "videocam", url: "/videos", label: "Videos" }
+])
 
 const loadVideoCount = async () => {
     try {
@@ -39,6 +45,8 @@ watch(() => router.currentRoute.value.query.focus, (val) => {
 
 <template>
     <AddVideoDialog v-model:visible="showAddVideo" @created="(id) => router.push(`/videos/view/${encodeURIComponent(id)}`)" />
+
+    <QuickBreadcrumb v-model="breadcrumb" />
 
     <h1 class="text-2xl">Videos</h1>
     <Skeleton height="12px" v-if="videoCount < 0" />

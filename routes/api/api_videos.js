@@ -1,4 +1,4 @@
-const { GetVideoInfo } = require('../../modules/youtubeHelpers');
+const { GetVideoInfo, IDToCategory } = require('../../modules/youtubeHelpers');
 const {knex} = require('../../modules/database');
 const { randomUUID } = require('crypto');
 const logger = require('../../modules/logger');
@@ -696,6 +696,71 @@ router.get("/count", async (req, res, next) => {
         })
 
         return res.status(200).json({ success: true, count: videoCount });
+
+    } catch (e) {
+        return next(e);
+    }
+})
+
+router.get("/fullinfo/:id", async (req, res, next) => {
+    try {
+
+        let video = await knex("videos").where({"videos.id": req.params.id}).limit(1)
+            .innerJoin("video_infos", "video_infos.id", "=", "videos.id")
+            .innerJoin("channels", "channels.id", "=", "videos.channel")
+            .innerJoin("users", "users.id", "=", "videos.added_by")
+            .select([
+                "videos.*", "video_infos.*",
+                "channels.id as channel_id", "channels.name as channel_name", "channels.image_url as channel_image_url",
+                "users.display_name as author_display_name", "users.username as author_username"
+            ])
+
+        if (!video[0]) {
+            return next();
+        }
+
+        if (req.user.level != -1) {
+            let channelCheck = await knex("channel_members").where({user: req.user.id, channel: video[0].channel}).limit(1);
+            if (!channelCheck[0]) {
+                return next();
+            }
+        }
+
+        video[0].rendered_description = UnzipString(video[0].rendered_description, video[0].compression);
+
+        let members = await knex("video_members").where({video: video[0].id})
+            .innerJoin("users", "users.id", "=", "video_members.user")
+            .select([
+                "video_members.starring as isStarring", "video_members.editor as isEditor",
+                "users.username", "users.display_name", "users.profile_image_url"
+            ]);
+
+        if (video[0].properties && video[0].properties.category) {
+            video[0].category = IDToCategory(video[0].properties.category);
+        }
+
+        let assetCount = await GetCachedNumber(`${video[0].id}-asset_count`, async () => {
+            let newCount = await knex("video_assets").where({video: video[0].id}).count("video as CNT");
+            return newCount[0].CNT;
+        })
+
+        let commentCount = await GetCachedNumber(`V:${video[0].id}-comment_count`, async () => {
+            let newCommentCount = await knex("comments").where({target: `V:${video[0].id}`}).count("id as CNT");
+            return newCommentCount[0].CNT;
+        })
+
+        let diff = Date.now() - video[0].updated_at.getTime();
+        let canUpdate = diff > 1000 * 60 * 60;
+
+        return res.status(200).json({
+            success: true, video: {
+                ...video[0],
+                isAuthor: video[0].added_by == req.user.id,
+                members,
+                assetCount, commentCount,
+                canUpdate
+            }
+        })
 
     } catch (e) {
         return next(e);

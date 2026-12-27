@@ -7,8 +7,8 @@ import { onMounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import DateTimeString from '../DateTimeString.vue';
 
-const { searchParam, sortField, sortOrder, hasLoadMore, limit, filterable, sortable, searchable, userid, autofocusSearch, reference, batch } = defineProps([
-    'searchParam', 'sortField', 'sortOrder', 'hasLoadMore', 'limit', 'filterable', 'sortable', 'searchable', 'userid', 'autofocusSearch', 'reference', 'batch'
+const { searchParam, sortField, sortOrder, hasLoadMore, limit, filterable, sortable, searchable, userid, autofocusSearch, reference, batch, video } = defineProps([
+    'searchParam', 'sortField', 'sortOrder', 'hasLoadMore', 'limit', 'filterable', 'sortable', 'searchable', 'userid', 'autofocusSearch', 'reference', 'batch', 'video'
 ]);
 
 const router = useRouter();
@@ -25,7 +25,8 @@ const searchQuery = ref({
     sortOrder: sortOrder || -1,
     type: userid ? 'user' : "",
     reference: reference || "",
-    batch: batch || ""
+    batch: batch || "",
+    video: video || ""
 })
 const reachedEnd = ref(false);
 const editingRows = ref([]);
@@ -96,7 +97,8 @@ const performSearch = async (append) => {
         order: searchQuery.value.sortOrder,
         type: searchQuery.value.type,
         reference: searchQuery.value.reference || "",
-        batch: searchQuery.value.batch || ""
+        batch: searchQuery.value.batch || "",
+        video: searchQuery.value.video || ""
     });
 
     if (userid) {
