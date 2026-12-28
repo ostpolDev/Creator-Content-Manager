@@ -73,6 +73,17 @@ const router = createRouter({
             name: "View video",
             component: () => import("@/views/videos/View.vue")
         },
+        {
+            path: "/games",
+            name: "Games",
+            component: () => import("@/views/games/Index.vue"),
+            meta: { title: "Games" }
+        },
+        // {
+        //     path: "/games/view/:id",
+        //     name: "View game",
+        //     component: () => import("@/views/games/View.vue")
+        // },
 
         {
             path: "/login",

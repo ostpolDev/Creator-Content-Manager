@@ -23,7 +23,7 @@ const { video } = defineProps(['video']);
                     <RouterLink :to="`/channels/view/${encodeURIComponent(video.channel_id)}`">
                         {{ video.channel_name }}
                     </RouterLink>
-                    <span class="color-gray-800"> ●</span> <span :title="new Date(video.uploaded_at).toLocaleString()">{{ DateTime.fromJSDate(new Date(video.uploaded_at)).toRelative() }}</span>
+                    <span class="text-gray-500"> ●</span> <span :title="new Date(video.uploaded_at).toLocaleString()">{{ DateTime.fromJSDate(new Date(video.uploaded_at)).toRelative() }}</span>
                 </p>
             </template>
         </Card>
