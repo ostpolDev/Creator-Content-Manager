@@ -1,8 +1,12 @@
 <script setup>
 import Game from '@/components/games/Game.vue';
+import ImportGameDialog from '@/components/games/ImportGameDialog.vue';
 import { toParams } from '@/modules/helpers';
 import api from '@/services/api';
 import { onMounted, ref, watch } from 'vue';
+import { useRouter } from 'vue-router';
+
+const router = useRouter();
 
 const gameCount = ref(-1);
 const search = ref("");
@@ -13,6 +17,7 @@ const games = ref([]);
 const isLoading = ref(true);
 const searchQuery = ref({ limit: 25, skip: 0, q: "" });
 const reachedEnd = ref(false);
+
 
 const loadGameCount = async () => {
     try {
@@ -68,6 +73,9 @@ onMounted(() => {
 </script>
 
 <template>
+
+    <ImportGameDialog v-model:visible="showAddSteamGame" @created="(id) => router.push(`/games/view/${encodeURIComponent(id)}`)" />
+
     <h1 class="text-2xl">Games</h1>
     <Skeleton height="12px" v-if="gameCount < 0" />
     <p class="text-xs text-gray-400" v-else>There are <span :title="gameCount">{{ gameCount.toLocaleString() }}</span> game{{ gameCount != 1 ? 's' : '' }} registered</p>
