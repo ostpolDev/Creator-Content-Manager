@@ -188,15 +188,18 @@ const items = ref([
             },
             {
                 label: "Search",
-                icon: "search"
+                icon: "search",
+                route: "/games?focus=search"
             },
             {
                 label: "Add custom",
-                icon: "add"
+                icon: "add",
+                route: "/games?focus=add"
             },
             {
                 label: "Add steam game",
-                icon: "storefront"
+                icon: "storefront",
+                route: "/games?focus=import"
             }
         ]
     },

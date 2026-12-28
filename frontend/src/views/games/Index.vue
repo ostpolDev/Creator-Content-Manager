@@ -18,7 +18,6 @@ const isLoading = ref(true);
 const searchQuery = ref({ limit: 25, skip: 0, q: "" });
 const reachedEnd = ref(false);
 
-
 const loadGameCount = async () => {
     try {
 
@@ -65,6 +64,16 @@ watch(search, () => {
     }, 500)
 })
 
+watch(() => router.currentRoute.value.query.focus, (val) => {
+    if (val == 'add') {
+        showAddGame.value = true;
+    } else if (val == 'import') {
+        showAddSteamGame.value = true;
+    } else if (val == 'search') {
+        document?.querySelector("#game-search-input")?.focus();
+    }
+}, { immediate: true })
+
 onMounted(() => {
     loadGameCount();
     performSearch();
@@ -95,7 +104,7 @@ onMounted(() => {
             <InputIcon>
                 <span class="material-symbols-outlined">search</span>
             </InputIcon>
-            <InputText placeholder="Search..." size="small" v-model="search" />
+            <InputText id="game-search-input" placeholder="Search..." size="small" v-model="search" :autofocus="router.currentRoute.value.query.focus == 'search'" />
         </IconField>
     </div>
 
