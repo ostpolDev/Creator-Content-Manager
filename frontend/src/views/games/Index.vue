@@ -1,4 +1,5 @@
 <script setup>
+import AddGameDialog from '@/components/games/AddGameDialog.vue';
 import Game from '@/components/games/Game.vue';
 import ImportGameDialog from '@/components/games/ImportGameDialog.vue';
 import { toParams } from '@/modules/helpers';
@@ -84,6 +85,7 @@ onMounted(() => {
 <template>
 
     <ImportGameDialog v-model:visible="showAddSteamGame" @created="(id) => router.push(`/games/view/${encodeURIComponent(id)}`)" />
+    <AddGameDialog v-model:visible="showAddGame" @created="(id) => router.push(`/games/view/${encodeURIComponent(id)}`)" />
 
     <h1 class="text-2xl">Games</h1>
     <Skeleton height="12px" v-if="gameCount < 0" />
